@@ -1,0 +1,46 @@
+{
+  "id": "./",
+  "name": "Shadow Monarch — O Despertar",
+  "short_name": "Shadow Monarch",
+  "description": "RPG de ação 3D: sobreviva às ondas do Portão, erga um exército de sombras e derrote Vesper, o Cavaleiro das Cinzas.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
+  "categories": ["games", "action"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Entrar no Portão",
+      "short_name": "Jogar",
+      "description": "Inicie uma nova caçada imediatamente.",
+      "url": "./?play=1",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#04060d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="Shadow Monarch: um RPG de ação 3D onde você caça nas sombras e ergue um exército de almas." />
+<title>SHADOW MONARCH — O Despertar</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="Campo de batalha 3D"></canvas>
+  <div id="grade"></div>
+  <div id="vignette"></div>
+  <div id="damageFlash"></div>
+  <div id="healFlash"></div>
+  <div id="scanlines"></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden" aria-hidden="true">
+    <div class="hud-top">
+      <section class="player-card glass">
+        <div class="hunter-sigil" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M32 4 58 20v24L32 60 6 44V20Z"/><path d="M32 15 47 35 32 49 17 35Z"/><path d="M32 24v18M24 33h16"/></svg>
+        </div>
+        <div class="player-info">
+          <div class="player-line">
+            <span class="rank">RANK E</span>
+            <span class="level">LV.<b id="lvlText">1</b></span>
+          </div>
+          <div class="player-name">CAÇADOR <em>SEM NOME</em></div>
+          <div class="bar hp"><i id="hpFill"></i><span id="hpText">120 / 120</span></div>
+          <div class="bar mp"><i id="mpFill"></i><span id="mpText">100 / 100</span></div>
+          <div class="xp-row"><span>EXP</span><div class="bar xp"><i id="xpFill"></i></div><b id="xpText">0%</b></div>
+        </div>
+      </section>
+
+      <section class="quest-card glass">
+        <div class="quest-head"><span class="pulse-dot"></span> SISTEMA <em>ONLINE</em></div>
+        <div class="quest-kicker">MISSÃO PRINCIPAL</div>
+        <div class="quest-name">Feche o Portão</div>
+        <div class="quest-rows">
+          <div><span>ONDA</span><b id="waveText">1 / 5</b></div>
+          <div><span>INIMIGOS</span><b id="enemyText">—</b></div>
+          <div><span>ALMAS</span><b id="soulText" class="soul-val">0</b></div>
+        </div>
+        <div class="soul-meter"><i id="soulFill"></i></div>
+      </section>
+    </div>
+
+    <div id="bossBar" class="hidden">
+      <div class="boss-head"><span>VESPER</span><em>CAVALEIRO DAS CINZAS</em><b id="bossPhase">FASE I</b></div>
+      <div class="boss-track"><i id="bossFill"></i><div class="boss-ticks"></div></div>
+    </div>
+
+    <div id="waveTag" class="hidden"><span>ONDA</span><b>1</b></div>
+
+    <div id="skillHint" class="hidden">ALVOS ABATIDOS GERAM ALMAS · USE <b>E</b> PARA ERGUER SOMBRAS</div>
+
+    <div id="desktopHint" class="hidden">
+      <b>WASD</b> mover <i>·</i> <b>J</b> atacar <i>·</i> <b>K</b> corte sombrio <i>·</i> <b>E</b> erguer <i>·</i> <b>SHIFT</b> esquiva <i>·</i> arraste para câmera
+    </div>
+
+    <div id="mobileControls" class="hidden">
+      <div id="joystick" aria-label="Mover"><div id="stick"></div><div class="stick-arrows">▲</div></div>
+      <div class="action-cluster">
+        <button id="btnArise" class="act act-small" aria-label="Erguer sombras">
+          <span class="cd-ring"></span>
+          <svg viewBox="0 0 24 24"><path d="M12 21c-4 0-7-2.5-7-6 0-2 1-3.8 2.8-5.6L12 5l4.2 4.4C18 11.2 19 13 19 15c0 3.5-3 6-7 6Z"/><path d="M8 14c1.6 1 6.4 1 8 0"/></svg>
+          <label>ERGAM-SE</label><b class="badge" id="soulBadge">0</b>
+        </button>
+        <button id="btnSkill" class="act act-medium" aria-label="Corte sombrio">
+          <span class="cd-ring"></span>
+          <svg viewBox="0 0 24 24"><path d="M4 20 17 7l3-3-1 5-9 9-4 3H4Z"/><path d="M4 6c4 1 8 2 12 7"/></svg>
+          <label>CORTE</label><span class="cost">22</span>
+        </button>
+        <button id="btnDash" class="act act-small" aria-label="Esquiva">
+          <span class="cd-ring"></span>
+          <svg viewBox="0 0 24 24"><path d="M3 12h11M9 6l6 6-6 6M16 5h5v14h-5"/></svg>
+          <label>ESQUIVA</label>
+        </button>
+        <button id="btnAttack" class="act act-attack" aria-label="Atacar">
+          <span class="cd-ring"></span>
+          <svg viewBox="0 0 24 24"><path d="M14 3h7v7L9 22l-3-1-1-3L14 3Z"/><path d="m4 4 4 4M6 2l3 3"/></svg>
+          <label>ATACAR</label>
+        </button>
+      </div>
+    </div>
+
+    <button id="btnPause" class="icon-btn" aria-label="Pausar">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+    </button>
+
+    <button id="btnMute" class="icon-btn" aria-label="Som">
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8c1.4 1.2 2 2.4 2 4s-.6 2.8-2 4"/><path d="M18.5 5.5C21 7.4 22 9.5 22 12s-1 4.6-3.5 6.5"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+    </button>
+  </div>
+
+  <!-- ============ MENU ============ -->
+  <div id="menu" class="screen">
+    <div class="menu-grid"></div>
+    <div class="menu-inner">
+      <div class="menu-left">
+        <div class="eyebrow"><i></i> SISTEMA INICIADO <span>// GATE: S-114</span></div>
+        <h1 class="logo"><span class="logo-top">SHADOW</span><span class="logo-bottom">MONARCH</span></h1>
+        <div class="logo-sub">O DESPERTAR DO MONARCA</div>
+
+        <div class="sys-window glass">
+          <div class="sys-window-head"><span>◈</span> NOTIFICAÇÃO DO SISTEMA <em>01:47:22</em></div>
+          <p>Você foi selecionado como <b>Jogador</b>.</p>
+          <p>Um <b>Portão de Rank S</b> se abriu na cidade. Lá dentro, as sombras aguardam um novo mestre.</p>
+          <div class="sys-objective"><span>OBJETIVO</span><b>DERROTE VESPER E FECHE O PORTÃO</b></div>
+          <div class="sys-warn">A morte dentro do Portão é permanente.</div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btnStart" class="primary-btn" aria-label="Start game"><span>ENTRAR NO PORTÃO</span><i>›</i></button>
+          <button id="btnHelp" class="ghost-btn">COMO JOGAR</button>
+        </div>
+        <div class="menu-meta"><span>3D · ANDROID / WEBGL</span><span>v1.0 · MODO SOLO</span></div>
+      </div>
+
+      <div class="menu-right" aria-hidden="true">
+        <div class="gate-readout">
+          <div class="gate-ring"></div>
+          <div class="gate-label"><b>S</b><span>RANK</span></div>
+          <div class="gate-stats"><span>MANA</span><b>ERUPÇÃO</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="menu-footer">Inspirado no universo de <b>Solo Leveling</b> · Uma homenagem jogável não oficial</div>
+  </div>
+
+  <!-- ============ HELP ============ -->
+  <div id="help" class="screen hidden">
+    <div class="help-panel glass">
+      <div class="help-head"><span>◈ MANUAL DO JOGADOR</span><button id="btnHelpClose" class="icon-btn" aria-label="Fechar">✕</button></div>
+      <div class="help-body">
+        <div class="help-col">
+          <h3>MOVER-SE</h3>
+          <p><b>Desktop:</b> WASD / setas. Arraste com o mouse para girar a câmera.</p>
+          <p><b>Celular:</b> use o analógico à esquerda e arraste a tela para olhar ao redor.</p>
+          <h3>COMBATE</h3>
+          <p><b>J / clique</b> — combo de três golpes. Aponte para o inimigo mais próximo; há assistência de mira.</p>
+          <p><b>K</b> — <b>Corte Sombrio</b>, uma lâmina de energia que atravessa vários inimigos (22 MP).</p>
+          <p><b>Shift</b> — esquiva com invulnerabilidade breve.</p>
+        </div>
+        <div class="help-col">
+          <h3>ERGAM-SE</h3>
+          <p>Cada inimigo abatido libera uma <b>alma</b>. Com almas em mãos, pressione <b>E</b> para erguer até 3 soldados das sombras que lutam ao seu lado.</p>
+          <h3>PROGRESSÃO</h3>
+          <p>Derrote as 4 ondas e enfrente <b>Vesper</b>, o Cavaleiro das Cinzas. Cada nível aumenta vida, energia e dano.</p>
+          <div class="help-tip">Dica: use a esquiva para atravessar os ataques vermelhos. O círculo no chão mostra onde o golpe vai cair.</div>
+        </div>
+      </div>
+      <button id="btnHelpBack" class="primary-btn compact"><span>VOLTAR</span><i>›</i></button>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result" class="screen hidden">
+    <div class="result-panel glass">
+      <div class="result-kicker" id="resultKicker">VOCÊ MORREU</div>
+      <h2 id="resultTitle">O PORTÃO PERMANECE ABERTO</h2>
+      <p id="resultBody">As sombras reivindicaram seu corpo. Mas o Sistema oferece outra chance.</p>
+      <div class="result-stats">
+        <div><span>NÍVEL</span><b id="rsLevel">1</b></div>
+        <div><span>ABATES</span><b id="rsKills">0</b></div>
+        <div><span>TEMPO</span><b id="rsTime">00:00</b></div>
+        <div><span>DANO</span><b id="rsDamage">0</b></div>
+      </div>
+      <div class="result-actions">
+        <button id="btnRetry" class="primary-btn"><span>TENTAR NOVAMENTE</span><i>›</i></button>
+        <button id="btnToMenu" class="ghost-btn">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause" class="screen hidden">
+    <div class="pause-panel glass">
+      <div class="pause-kicker">SISTEMA</div>
+      <h2>JOGO PAUSADO</h2>
+      <p>O Portão aguarda. Respire.</p>
+      <button id="btnResume" class="primary-btn"><span>CONTINUAR</span><i>›</i></button>
+      <button id="btnPauseMenu" class="ghost-btn">ABANDONAR CAÇADA</button>
+    </div>
+  </div>
+
+  <div id="toastLayer" aria-live="polite"></div>
+  <div id="bannerLayer" aria-live="polite"></div>
+  <div id="loading"><div class="load-mark">◈</div><span>ABRINDO O PORTÃO...</span></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
