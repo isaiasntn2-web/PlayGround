@@ -1,0 +1,38 @@
+{
+  "name": "Manjericão — Cardápio da Casa",
+  "short_name": "Manjericão",
+  "description": "Cardápio digital da Manjericão Cozinha Viva: pizzas de fermentação natural, massas frescas, entradas, sobremesas e bebidas. Peça pelo app, retire na casa ou receba em domicílio.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F6EFE3",
+  "theme_color": "#F6EFE3",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ver o cardápio",
+      "short_name": "Cardápio",
+      "description": "Abrir os destaques da casa",
+      "url": "./?cat=destaques",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Minha sacola",
+      "short_name": "Sacola",
+      "description": "Rever os itens da sacola",
+      "url": "./?sacola=1",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

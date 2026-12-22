@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manjericão — Cardápio da Casa</title>
+  <meta name="description" content="Cardápio digital da Manjericão Cozinha Viva: pizzas de fermentação natural, massas frescas, entradas, sobremesas e bebidas. Peça pelo app, retire na casa ou receba em casa.">
+  <meta name="theme-color" content="#F6EFE3">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Manjericão">
+  <meta property="og:title" content="Manjericão — Cardápio da Casa">
+  <meta property="og:description" content="Feito devagar, para comer agora. Peça pelo app, retire na casa ou receba quentinho.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/img/pizza-margherita.webp">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <!-- Sprite de ingredientes ilustrados -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="g-tomato" cx="34%" cy="28%" r="82%"><stop offset="0" stop-color="#FF9466"/><stop offset=".55" stop-color="#E8452C"/><stop offset="1" stop-color="#A92418"/></radialGradient>
+      <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9DBE53"/><stop offset="1" stop-color="#3F6D36"/></linearGradient>
+      <linearGradient id="g-leaf2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B4CF62"/><stop offset="1" stop-color="#4A7A3C"/></linearGradient>
+      <linearGradient id="g-cheese" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD66C"/><stop offset="1" stop-color="#EDA52B"/></linearGradient>
+      <radialGradient id="g-lemon" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF08A"/><stop offset=".6" stop-color="#F6D33F"/><stop offset="1" stop-color="#D6A81E"/></radialGradient>
+      <radialGradient id="g-orange" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#FFBE63"/><stop offset=".6" stop-color="#F58B2B"/><stop offset="1" stop-color="#CC5B12"/></radialGradient>
+      <linearGradient id="g-garlic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF2DF"/><stop offset="1" stop-color="#DCC7A6"/></linearGradient>
+      <linearGradient id="g-chili" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F45B3C"/><stop offset="1" stop-color="#B3231C"/></linearGradient>
+      <linearGradient id="g-mushroom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C58F62"/><stop offset="1" stop-color="#8A5638"/></linearGradient>
+      <radialGradient id="g-olive" cx="34%" cy="28%" r="82%"><stop offset="0" stop-color="#B5C75B"/><stop offset=".6" stop-color="#7F9A3A"/><stop offset="1" stop-color="#4D6524"/></radialGradient>
+      <radialGradient id="g-coffee" cx="36%" cy="30%" r="85%"><stop offset="0" stop-color="#A9653D"/><stop offset=".6" stop-color="#6A3B20"/><stop offset="1" stop-color="#3B1E10"/></radialGradient>
+      <radialGradient id="g-berry" cx="35%" cy="28%" r="82%"><stop offset="0" stop-color="#FF7A7E"/><stop offset=".55" stop-color="#E2334A"/><stop offset="1" stop-color="#A1152D"/></radialGradient>
+      <linearGradient id="g-choc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5838"/><stop offset="1" stop-color="#4B2A16"/></linearGradient>
+    </defs>
+    <symbol id="ing-tomato" viewBox="0 0 100 100">
+      <circle cx="50" cy="56" r="35" fill="url(#g-tomato)"/>
+      <path d="M50 31c-4-9-13-13-23-9 5 6 11 10 19 12-9 1-16 5-20 12 9 0 16-2 22-8-1 8 0 13 2 19 4-6 6-12 7-19 5 7 12 10 21 11-4-7-10-12-19-14 8-2 14-7 18-14-9-1-19 1-27 10Z" fill="#4D7A3B"/>
+      <rect x="47.5" y="10" width="5" height="18" rx="2.5" fill="#4D7A3B"/>
+      <ellipse cx="37" cy="45" rx="9" ry="5.5" fill="#fff" opacity=".3" transform="rotate(-32 37 45)"/>
+    </symbol>
+    <symbol id="ing-basil" viewBox="0 0 100 100">
+      <path d="M50 92V44" stroke="#3F6D36" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M50 56C28 58 13 44 11 20c23 0 39 13 39 36Z" fill="url(#g-leaf)"/>
+      <path d="M50 48c0-21 14-34 38-36 0 23-15 37-38 36Z" fill="url(#g-leaf2)"/>
+      <path d="M50 40c-1-15 4-27 14-37 6 13 2 27-14 37Z" fill="#6E9C42"/>
+      <path d="M48 56C35 48 25 37 19 26M52 48c12-12 22-21 31-27M50 40V17" stroke="#DCEBAF" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>
+    </symbol>
+    <symbol id="ing-cheese" viewBox="0 0 100 100">
+      <path d="M11 62 76 34c10-4 18 3 18 12v8c0 6-4 10-10 12L26 89c-9 2-17-4-17-13v-7c0-3 1-6 2-7Z" fill="url(#g-cheese)"/>
+      <path d="M11 62 76 34c5-2 10-1 14 2L23 67c-5 2-10 0-12-5Z" fill="#FFE38B"/>
+      <circle cx="35" cy="75" r="7" fill="#DB9622"/><circle cx="60" cy="63" r="5" fill="#DB9622"/><circle cx="75" cy="73" r="4" fill="#DB9622"/><ellipse cx="79" cy="51" rx="4.5" ry="3" fill="#DB9622"/>
+      <path d="M42 48 64 39" stroke="#FFF0B8" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+    <symbol id="ing-lemon" viewBox="0 0 100 100">
+      <path d="M65 18c8-9 19-10 26-7-3 8-13 14-23 11" fill="#5E8C3F"/>
+      <path d="M19 59C11 39 27 18 52 18c23 0 37 15 35 35-2 20-20 34-43 33-11-1-21-9-25-27Z" fill="url(#g-lemon)"/>
+      <path d="M19 59c-6 1-10 6-9 11 5 1 10-1 13-5M86 37c6-1 10 3 11 8-4 2-9 1-12-2" fill="#EBC638"/>
+      <ellipse cx="40" cy="36" rx="9" ry="5" fill="#fff" opacity=".35" transform="rotate(-28 40 36)"/>
+      <circle cx="78" cy="72" r="2" fill="#C79A1C" opacity=".6"/><circle cx="68" cy="82" r="1.6" fill="#C79A1C" opacity=".6"/><circle cx="55" cy="85" r="1.6" fill="#C79A1C" opacity=".5"/>
+    </symbol>
+    <symbol id="ing-orange" viewBox="0 0 100 100">
+      <path d="M55 22c6-10 18-13 27-9-5 9-15 13-25 12" fill="#5E8C3F"/>
+      <circle cx="48" cy="56" r="35" fill="url(#g-orange)"/>
+      <ellipse cx="36" cy="42" rx="10" ry="6" fill="#fff" opacity=".28" transform="rotate(-30 36 42)"/>
+      <g fill="#C35A12" opacity=".45"><circle cx="64" cy="38" r="2"/><circle cx="72" cy="50" r="2"/><circle cx="68" cy="66" r="2"/><circle cx="56" cy="78" r="2"/><circle cx="42" cy="80" r="2"/><circle cx="28" cy="68" r="2"/><circle cx="24" cy="52" r="2"/><circle cx="32" cy="38" r="2"/><circle cx="58" cy="56" r="2"/><circle cx="44" cy="62" r="2"/></g>
+    </symbol>
+    <symbol id="ing-garlic" viewBox="0 0 100 100">
+      <path d="M50 22c3 0 6 3 6 9v9c16 3 28 17 28 32 0 12-9 20-34 20S16 84 16 72c0-15 12-29 28-32v-9c0-6 3-9 6-9Z" fill="url(#g-garlic)"/>
+      <path d="M50 40c-13 10-19 25-19 40M50 40c-4 14-5 28-4 42M50 40c4 14 5 28 4 42M50 40c13 10 19 25 19 40" stroke="#CDB593" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M50 10c-1 7-1 13 0 19" stroke="#A9A26A" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="37" cy="62" rx="5" ry="10" fill="#fff" opacity=".35" transform="rotate(18 37 62)"/>
+    </symbol>
+    <symbol id="ing-chili" viewBox="0 0 100 100">
+      <path d="M67 24c8 11 9 30-5 45-12 13-30 17-45 12 14-3 25-11 29-23 3-9 2-18-2-26 6-6 16-12 23-8Z" fill="url(#g-chili)"/>
+      <path d="M63 24c1-9 8-14 17-12-2 7-7 11-13 13" fill="#4D7A3B"/>
+      <path d="M54 38c-4 16-14 28-29 36" stroke="#FFB08F" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/>
+    </symbol>
+    <symbol id="ing-mushroom" viewBox="0 0 100 100">
+      <path d="M38 53h24l-3 28c-1 6-5 9-9 9s-8-3-9-9l-3-28Z" fill="#F2E3C8"/>
+      <path d="M50 13c22 0 39 16 39 35 0 6-4 9-9 9H20c-5 0-9-3-9-9 0-19 17-35 39-35Z" fill="url(#g-mushroom)"/>
+      <path d="M34 40c4-5 10-7 16-6" stroke="#F7E0CB" stroke-width="4" stroke-linecap="round" opacity=".55" fill="none"/>
+      <path d="M42 22c6-3 13-3 18-1" stroke="#E0B18E" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/>
+    </symbol>
+    <symbol id="ing-olive" viewBox="0 0 100 100">
+      <path d="M44 28c8-11 23-13 36-8-6 10-19 16-34 12" fill="#5E8C3F"/>
+      <path d="M50 46c15-12 33-7 37 9 4 15-4 29-19 33-15 4-29-3-33-17-4-13 4-21 15-25Z" fill="url(#g-olive)"/>
+      <ellipse cx="64" cy="58" rx="9" ry="5" fill="#fff" opacity=".26" transform="rotate(-20 64 58)"/>
+      <circle cx="64" cy="66" r="10" fill="#A33A25"/><ellipse cx="61" cy="62" rx="3.5" ry="2.2" fill="#fff" opacity=".35"/>
+    </symbol>
+    <symbol id="ing-coffee" viewBox="0 0 100 100">
+      <g transform="rotate(-28 50 52)">
+        <ellipse cx="50" cy="54" rx="26" ry="36" fill="url(#g-coffee)"/>
+        <path d="M50 22c-15 14-15 42 0 64" stroke="#33190D" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="36" cy="38" rx="5" ry="9" fill="#fff" opacity=".18" transform="rotate(18 36 38)"/>
+      </g>
+    </symbol>
+    <symbol id="ing-strawberry" viewBox="0 0 100 100">
+      <path d="M50 90C30 79 16 61 18 45c1-10 10-16 20-14 6 1 10 5 12 10 2-5 6-9 12-10 10-2 19 4 20 14 2 16-12 34-32 45Z" fill="url(#g-berry)"/>
+      <path d="M50 24c-3-9-11-15-20-16 3 7 8 12 14 15-7-1-14 1-20 5 7 3 14 3 20 1-2 5-2 10-1 15 4-4 6-9 7-14 1 5 3 10 7 14 1-5 1-10-1-15 6 2 13 2 20-1-6-4-13-6-20-5 6-3 11-8 14-15-9 1-17 7-20 16Z" fill="#4D7A3B"/>
+      <g fill="#FFE6A3"><ellipse cx="38" cy="52" rx="2" ry="2.8"/><ellipse cx="52" cy="48" rx="2" ry="2.8"/><ellipse cx="64" cy="54" rx="2" ry="2.8"/><ellipse cx="45" cy="65" rx="2" ry="2.8"/><ellipse cx="58" cy="66" rx="2" ry="2.8"/><ellipse cx="50" cy="78" rx="2" ry="2.8"/><ellipse cx="32" cy="66" rx="2" ry="2.8"/><ellipse cx="68" cy="68" rx="2" ry="2.8"/></g>
+      <ellipse cx="34" cy="46" rx="5" ry="8" fill="#fff" opacity=".22" transform="rotate(22 34 46)"/>
+    </symbol>
+    <symbol id="ing-chocolate" viewBox="0 0 100 100">
+      <g transform="rotate(-12 50 52)">
+        <rect x="19" y="24" width="62" height="58" rx="9" fill="url(#g-choc)"/>
+        <path d="M40 25v56M60 25v56M20 43h60M20 62h60" stroke="#2F180C" stroke-width="3.5" opacity=".55"/>
+        <path d="M24 30c6-2 12-2 14 0" stroke="#C6946C" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+    </symbol>
+    <symbol id="ing-wheat" viewBox="0 0 100 100">
+      <path d="M50 94V26" stroke="#B58B3E" stroke-width="4.5" stroke-linecap="round"/>
+      <g fill="#E8B94D">
+        <ellipse cx="36" cy="36" rx="8" ry="13" transform="rotate(-34 36 36)"/><ellipse cx="64" cy="36" rx="8" ry="13" transform="rotate(34 64 36)"/>
+        <ellipse cx="35" cy="54" rx="8" ry="13" transform="rotate(-34 35 54)"/><ellipse cx="65" cy="54" rx="8" ry="13" transform="rotate(34 65 54)"/>
+        <ellipse cx="36" cy="72" rx="7" ry="12" transform="rotate(-34 36 72)"/><ellipse cx="64" cy="72" rx="7" ry="12" transform="rotate(34 64 72)"/>
+        <ellipse cx="50" cy="20" rx="7" ry="13"/>
+      </g>
+      <path d="M50 60V30M50 76V50" stroke="#F8D98B" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#cardapio">Pular para o cardápio</a>
+
+  <div class="offline-bar" id="offline-bar" role="status" hidden>
+    <span class="offline-dot"></span> Você está offline — o cardápio continua disponível no seu dispositivo.
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="Manjericão Cozinha Viva — voltar ao início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M20 35c-.5-9.5 1.6-18.2 13-26.2C34.8 19.2 31 28 20 35Z" fill="#345133"/><path d="M20 35c-1-9-5.4-17.4-14.3-23.4C5.4 21.6 9.6 30 20 35Z" fill="#75843F"/><path d="M20 35V17.5M20 24.5l5.6-5.2M20 28l-4.6-4" fill="none" stroke="#F8F0E1" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Manjericão</strong>
+          <small>cozinha viva</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Navegação principal">
+        <a href="#cardapio" class="nav-link">Cardápio</a>
+        <a href="#nossa-casa" class="nav-link">Nossa casa</a>
+        <a href="#visite" class="nav-link">Onde estamos</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="status-pill" title="Horário de funcionamento: terça a domingo, 18h às 23h30">
+          <span class="status-dot" aria-hidden="true"></span> Aberto até 23h30
+        </span>
+        <button class="install-btn" type="button" data-install aria-label="Instalar o app do Manjericão">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Instalar app</span>
+        </button>
+        <button class="icon-btn header-icon" id="search-btn" type="button" aria-label="Buscar no cardápio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn header-icon" id="favorites-btn" type="button" aria-label="Ver meus favoritos" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-4.8-3.3-8.2-6.2-8.2-10.1A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 8.2 3c0 3.9-3.4 6.8-8.2 10.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="count-badge" id="fav-count" hidden>0</span>
+        </button>
+        <button class="bag-btn" id="open-cart-btn" type="button" aria-label="Abrir sacola">
+          <span class="bag-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.2a1.6 1.6 0 0 1-1.6 1.3H8.1a1.6 1.6 0 0 1-1.6-1.3L5.5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span class="count-badge bag-count" id="bag-count" hidden>0</span>
+          </span>
+          <span class="bag-label">Sacola</span>
+          <span class="bag-total" id="bag-total">R$ 0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERÓI -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow reveal">Cozinha italiana de verdade · desde 2016</span>
+          <h1 id="hero-title" class="reveal">Feito <em>devagar</em>, para comer agora.</h1>
+          <p class="hero-lead reveal">Massa de fermentação natural, ingredientes de produtores vizinhos e receitas que passam de geração em geração. Peça pelo app, retire na casa ou receba quentinho.</p>
+          <div class="hero-cta reveal">
+            <a class="btn btn-primary" href="#cardapio">
+              Explorar cardápio
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="btn btn-ghost" type="button" data-open-product="massa-ravioli">
+              <span class="btn-spark" aria-hidden="true">✦</span>
+              Prato da semana
+            </button>
+          </div>
+          <ul class="hero-proof reveal" aria-label="Informações rápidas">
+            <li>
+              <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z" fill="currentColor"/></svg></span>
+              <span><strong>4,9</strong><small>320 avaliações</small></span>
+            </li>
+            <li>
+              <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span><strong>30–40 min</strong><small>entrega ou retirada</small></span>
+            </li>
+            <li class="proof-third">
+              <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20c-4-3-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 4-3 7-7 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 20V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <span><strong>Feito na hora</strong><small>ingredientes frescos</small></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-stage reveal" id="hero-stage" aria-roledescription="carrossel" aria-label="Destaques do cardápio">
+          <div class="hero-blob" aria-hidden="true"></div>
+          <span class="hero-word" id="hero-word" aria-hidden="true">margherita</span>
+          <div class="hero-top">
+            <span class="hero-kicker" id="hero-kicker">Do forno a lenha</span>
+            <span class="hero-tag" id="hero-tag">48h de fermentação</span>
+          </div>
+          <div class="hero-ings" id="hero-ings" aria-hidden="true"></div>
+          <button class="hero-plate" id="hero-plate" type="button" aria-label="Ver detalhes do prato em destaque">
+            <img id="hero-img" src="assets/img/pizza-margherita.webp" alt="Pizza Margherita vista de cima" width="820" height="820" fetchpriority="high">
+          </button>
+          <div class="hero-card" id="hero-card">
+            <span class="hero-card-cat" id="hero-cat">Pizza artesanal · 6 fatias</span>
+            <h2 id="hero-name">Pizza Margherita</h2>
+            <p class="hero-card-note" id="hero-note">Molho de tomate italiano, muçarela de búfala e manjericão fresco.</p>
+            <div class="hero-card-bottom">
+              <div class="hero-price"><small>a partir de</small><strong id="hero-price">R$ 48</strong></div>
+              <button class="btn btn-primary hero-add" id="hero-add" type="button">
+                Adicionar
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="hero-pager" role="tablist" aria-label="Escolher destaque">
+            <button class="hero-dot is-active" type="button" role="tab" aria-selected="true" aria-label="Pizza Margherita" data-hero="0"></button>
+            <button class="hero-dot" type="button" role="tab" aria-selected="false" aria-label="Ravioli de Ricota e Sálvia" data-hero="1"></button>
+            <button class="hero-dot" type="button" role="tab" aria-selected="false" aria-label="Spritz Manjericão" data-hero="2"></button>
+            <span class="hero-index" id="hero-index">01 / 03</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDÁPIO -->
+    <section class="menu-section" id="cardapio" aria-labelledby="menu-title">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Cardápio de hoje</span>
+            <h2 id="menu-title">Escolha com <em>calma</em>.</h2>
+          </div>
+          <p class="section-lead">Tudo é preparado na hora, do zero. Toque em um prato para personalizar, escolher o tamanho e contar pra gente os seus segredos.</p>
+        </div>
+
+        <div class="mobile-chips" id="mobile-chips" role="group" aria-label="Filtrar por categoria"></div>
+
+        <div class="menu-layout">
+          <aside class="category-rail" aria-label="Categorias do cardápio">
+            <div class="rail-card">
+              <span class="rail-title">Navegue pelo cardápio</span>
+              <div class="category-list" id="category-list"></div>
+            </div>
+            <div class="rail-help">
+              <span class="rail-help-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40"><path d="M20 35c-.5-9.5 1.6-18.2 13-26.2C34.8 19.2 31 28 20 35Z" fill="currentColor"/><path d="M20 35c-1-9-5.4-17.4-14.3-23.4C5.4 21.6 9.6 30 20 35Z" fill="currentColor" opacity=".62"/></svg>
+              </span>
+              <h3>Primeira vez por aqui?</h3>
+              <p>Use o cupom abaixo na sacola e ganhe 10% de desconto no seu primeiro pedido.</p>
+              <button class="coupon-chip" type="button" id="copy-coupon" data-coupon="MANJERICAO10" aria-label="Copiar cupom MANJERICAO10">
+                <span>MANJERICAO10</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v8A2.5 2.5 0 0 0 6.5 17H8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              </button>
+            </div>
+          </aside>
+
+          <div class="menu-main">
+            <div class="menu-toolbar">
+              <div class="menu-context">
+                <h3 id="category-heading">Destaques da casa</h3>
+                <span class="result-count" id="result-count" aria-live="polite">6 pratos</span>
+              </div>
+              <div class="menu-tools">
+                <label class="search-field" for="menu-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <input type="search" id="menu-search" placeholder="Buscar prato ou ingrediente…" autocomplete="off" enterkeyhint="search" aria-label="Buscar prato ou ingrediente">
+                  <button class="search-clear" id="clear-search" type="button" aria-label="Limpar busca" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </button>
+                </label>
+                <button class="fav-filter" id="fav-filter-btn" type="button" aria-pressed="false" aria-label="Mostrar apenas favoritos">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-4.8-3.3-8.2-6.2-8.2-10.1A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 8.2 3c0 3.9-3.4 6.8-8.2 10.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                  <span>Favoritos</span>
+                </button>
+              </div>
+            </div>
+            <div class="product-grid" id="product-grid" aria-live="polite" aria-busy="true"></div>
+            <div class="empty-state" id="empty-state" hidden>
+              <div class="empty-art" aria-hidden="true">
+                <svg viewBox="0 0 40 40"><path d="M20 35c-.5-9.5 1.6-18.2 13-26.2C34.8 19.2 31 28 20 35Z" fill="#345133"/><path d="M20 35c-1-9-5.4-17.4-14.3-23.4C5.4 21.6 9.6 30 20 35Z" fill="#75843F"/><path d="M20 35V17.5M20 24.5l5.6-5.2M20 28l-4.6-4" fill="none" stroke="#F8F0E1" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <h3 id="empty-title">Nada por aqui ainda</h3>
+              <p id="empty-text">Explore o cardápio e toque no coração dos pratos que você mais ama.</p>
+              <button class="btn btn-primary" id="empty-action" type="button">Ver o cardápio completo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOSSA CASA -->
+    <section class="visit-section" id="nossa-casa" aria-labelledby="visit-title">
+      <div class="container">
+        <div class="visit-card">
+          <div class="visit-watermark" aria-hidden="true">manjericão</div>
+          <div class="visit-copy">
+            <span class="eyebrow eyebrow-light">Nossa casa</span>
+            <h2 id="visit-title">Comida de verdade, feita por gente que <em>ama</em> o que faz.</h2>
+            <p>A Manjericão nasceu de uma mesa comprida, de domingo, com receitas anotadas à mão. Hoje, a mesma massa mãe alimenta o forno a lenha todos os dias — e cada prato sai daqui com o cuidado de quem cozinha pra quem gosta.</p>
+            <div class="values">
+              <div class="value">
+                <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3.2 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <h4>Massa mãe de 48h</h4>
+                <p>Leve, digerível e cheia de sabor, de fermentação natural.</p>
+              </div>
+              <div class="value">
+                <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20c-4-3-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 4-3 7-7 10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 20V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <h4>Produtores vizinhos</h4>
+                <p>Hortifruti fresco toda manhã, de quem planta pertinho daqui.</p>
+              </div>
+              <div class="value">
+                <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9.5 12 5l7 4.5v8L12 20l-7-2.5v-8ZM5 9.5l7 3 7-3M12 12.5V20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+                <h4>Embalagem consciente</h4>
+                <p>Caixas compostáveis e entregas agrupadas para poluir menos.</p>
+              </div>
+            </div>
+            <div class="visit-actions">
+              <button class="btn btn-light" type="button" data-install>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Instalar o cardápio
+              </button>
+              <a class="btn btn-outline-light" href="#cardapio">Voltar ao cardápio</a>
+            </div>
+          </div>
+
+          <aside class="visit-info" id="visite" aria-label="Endereço e horários">
+            <div class="visit-map" aria-hidden="true">
+              <svg viewBox="0 0 440 170" preserveAspectRatio="xMidYMid slice">
+                <rect width="440" height="170" fill="#EFE4CE"/>
+                <path d="M-20 128C80 98 150 142 238 112S390 60 470 82" fill="none" stroke="#FBF7EF" stroke-width="20" stroke-linecap="round"/>
+                <path d="M70-10c18 48 44 96 38 190" fill="none" stroke="#FBF7EF" stroke-width="16" stroke-linecap="round"/>
+                <path d="M322-20c-26 52-50 112-42 210" fill="none" stroke="#FBF7EF" stroke-width="14" stroke-linecap="round"/>
+                <path d="M-10 50c92 16 180 2 470 25" fill="none" stroke="#E1D2B6" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+                <path d="M120 40h56v42h-56zM200 30h60v42h-60zM300 92h62v44h-62zM138 96h52v36h-52z" fill="#E4D7BE"/>
+                <path d="M190 104h58v40h-58z" fill="#CBD8B7"/>
+                <path d="M218 132c0 13-10 15-10 24a10 10 0 0 0 20 0c0-9-10-11-10-24Z" fill="#D9552F"/>
+                <circle cx="218" cy="145" r="4" fill="#FBF7EF"/>
+                <circle cx="212" cy="144" r="24" fill="none" stroke="#D9552F" stroke-width="2" opacity=".3"/>
+                <path d="M238 112h62" stroke="#75843F" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+                <g fill="none" stroke="#75843F" stroke-width="2.2" stroke-linecap="round"><path d="M330 30c8-8 18-10 26-8-3 9-12 14-22 12"/><path d="M338 48c7-5 15-6 21-3-4 7-11 10-19 8"/></g>
+                <circle cx="58" cy="44" r="15" fill="#F0C9B6"/><circle cx="372" cy="140" r="12" fill="#F1D699"/>
+              </svg>
+              <span class="map-chip">Rua das Palmeiras, 128</span>
+            </div>
+            <div class="visit-info-body">
+              <h3>Venha nos visitar</h3>
+              <ul class="info-list">
+                <li>
+                  <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                  <span><strong>Rua das Palmeiras, 128</strong><small>Centro · São Paulo/SP</small></span>
+                </li>
+                <li>
+                  <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3.2 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <span><strong>Terça a domingo · 18h às 23h30</strong><small>Sábado e domingo, almoço das 12h às 16h</small></span>
+                </li>
+                <li>
+                  <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 15.5V8.2A1.7 1.7 0 0 1 5.2 6.5h8.1v8.4M13.3 9.5h3.8l3.4 3.3v2.7M5.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11.5 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span><strong>Entrega em até 6 km</strong><small>35–45 min · grátis acima de R$ 120</small></span>
+                </li>
+              </ul>
+              <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+das+Palmeiras+128+Centro+Sao+Paulo" target="_blank" rel="noopener noreferrer">
+                Abrir no mapa
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-brand" href="#inicio" aria-label="Manjericão — início">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M20 35c-.5-9.5 1.6-18.2 13-26.2C34.8 19.2 31 28 20 35Z" fill="#345133"/><path d="M20 35c-1-9-5.4-17.4-14.3-23.4C5.4 21.6 9.6 30 20 35Z" fill="#75843F"/><path d="M20 35V17.5M20 24.5l5.6-5.2M20 28l-4.6-4" fill="none" stroke="#F8F0E1" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span>Manjericão Cozinha Viva</span>
+      </a>
+      <p class="footer-note">Cardápio digital feito com carinho, massa mãe e bastante manjericão. <span id="footer-year">2026</span>.</p>
+      <div class="footer-links">
+        <button type="button" class="footer-link" data-install>Instalar app</button>
+        <a class="footer-link" href="#cardapio">Cardápio</a>
+        <a class="footer-link" href="#nossa-casa">Nossa casa</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- NAVEGAÇÃO INFERIOR (MOBILE) -->
+  <nav class="mobile-nav" aria-label="Navegação do app">
+    <a class="mnav-item is-active" href="#cardapio" data-mnav="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15.5H7.5A2.5 2.5 0 0 0 5 21V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H19M9 7.5h6M9 11h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Cardápio</span>
+    </a>
+    <button class="mnav-item" type="button" data-mnav="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button class="mnav-item" type="button" data-mnav="favorites" aria-pressed="false">
+      <span class="mnav-icon-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-4.8-3.3-8.2-6.2-8.2-10.1A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 8.2 3c0 3.9-3.4 6.8-8.2 10.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="count-badge" id="mnav-fav-count" hidden>0</span>
+      </span>
+      <span>Favoritos</span>
+    </button>
+    <button class="mnav-item" type="button" data-mnav="cart">
+      <span class="mnav-icon-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.2a1.6 1.6 0 0 1-1.6 1.3H8.1a1.6 1.6 0 0 1-1.6-1.3L5.5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="count-badge" id="mnav-bag-count" hidden>0</span>
+      </span>
+      <span>Sacola</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DE PRODUTO -->
+  <div class="layer product-layer" id="product-modal" aria-hidden="true">
+    <div class="layer-backdrop" data-close-product></div>
+    <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" tabindex="-1">
+      <button class="modal-close" id="pm-close" type="button" aria-label="Fechar detalhes do prato">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div id="pm-content" class="pm-content"></div>
+    </div>
+  </div>
+
+  <!-- SACOLA -->
+  <div class="drawer-layer" id="cart-layer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-cart></div>
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
+      <header class="cart-head">
+        <div>
+          <span class="eyebrow">Seu pedido</span>
+          <h2 id="cart-title">Sacola</h2>
+        </div>
+        <button class="modal-close modal-close-static" id="cart-close" type="button" aria-label="Fechar sacola">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="cart-body" id="cart-body"></div>
+      <footer class="cart-foot" id="cart-foot" hidden></footer>
+    </aside>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="checkout-layer" id="checkout-layer" aria-hidden="true">
+    <div class="checkout-blob checkout-blob-1" aria-hidden="true"></div>
+    <div class="checkout-blob checkout-blob-2" aria-hidden="true"></div>
+    <div class="checkout-shell" role="dialog" aria-modal="true" aria-labelledby="checkout-title" tabindex="-1">
+      <header class="checkout-top">
+        <button class="pill-btn" id="checkout-back" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 5.5-5.5M5 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Voltar à sacola
+        </button>
+        <span class="checkout-brand"><span class="brand-dot" aria-hidden="true"></span> Manjericão · pedido direto com a cozinha</span>
+        <button class="modal-close modal-close-static" id="checkout-close" type="button" aria-label="Fechar checkout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div id="checkout-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE INSTALAÇÃO -->
+  <div class="layer install-layer" id="install-modal" aria-hidden="true">
+    <div class="layer-backdrop" data-close-install></div>
+    <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title" tabindex="-1">
+      <button class="modal-close modal-close-static" id="install-close" type="button" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="install-icon" aria-hidden="true"><img src="assets/icons/icon-192.png" alt="" width="84" height="84"></div>
+      <span class="eyebrow">Cardápio na sua tela</span>
+      <h2 id="install-title">Leve o Manjericão <em>com você</em>.</h2>
+      <p id="install-lead">Instale o cardápio como aplicativo: abre em tela cheia, fica no seu celular e funciona até sem internet.</p>
+      <div class="install-steps" id="install-steps">
+        <div class="install-step">
+          <span class="install-step-num">1</span>
+          <div><strong>No iPhone ou iPad</strong><small>Toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</small></div>
+        </div>
+        <div class="install-step">
+          <span class="install-step-num">2</span>
+          <div><strong>No Android (Chrome)</strong><small>Abra o menu <b>⋮</b> e toque em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</small></div>
+        </div>
+        <div class="install-step">
+          <span class="install-step-num">3</span>
+          <div><strong>No computador (Chrome ou Edge)</strong><small>Clique no ícone de instalação na barra de endereço ou use o botão abaixo.</small></div>
+        </div>
+      </div>
+      <div class="install-actions">
+        <button class="btn btn-primary" id="install-now" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Instalar agora
+        </button>
+        <button class="btn btn-ghost" id="install-done" type="button">Entendi</button>
+      </div>
+      <p class="install-foot">Funciona offline · sem ocupar espaço com loja de apps</p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.3L19 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="toast-text" id="toast-text"></span>
+    <button class="toast-action" id="toast-action" type="button" hidden></button>
+  </div>
+
+  <noscript>
+    <div class="noscript">Ative o JavaScript para ver o cardápio completo e fazer seu pedido.</div>
+  </noscript>
+</body>
+</html>
