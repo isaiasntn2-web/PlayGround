@@ -212,6 +212,17 @@ ul { padding: 0; list-style: none; }
 .bag-icon .count-badge { top: -6px; right: -8px; border-color: var(--ink); background: var(--terracotta); }
 .bag-total { font-weight: 700; color: var(--butter); font-variant-numeric: tabular-nums; }
 .bag-btn .bag-icon .count-badge.bump-mini { animation: bump .45s var(--ease); }
+.hamburger-btn {
+  width: 48px; height: 48px; flex: none; display: inline-grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--glass);
+  color: var(--ink); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: background .2s, border-color .2s, color .2s, transform .2s, box-shadow .2s;
+}
+.hamburger-btn svg { width: 22px; height: 22px; }
+.hamburger-btn:hover { background: rgba(255, 255, 255, .13); border-color: var(--line-strong); transform: translateY(-1px); }
+.hamburger-btn:active { transform: scale(.96); }
+.hamburger-btn[aria-expanded="true"] { background: var(--red); color: #fff; border-color: transparent; box-shadow: 0 10px 24px rgba(228, 38, 47, .38); }
+.hamburger-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 .offline-bar {
   position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 250;
@@ -1084,7 +1095,7 @@ ul { padding: 0; list-style: none; }
 @media (max-width: 900px) {
   :root { --header-h: 70px; }
   html { scroll-padding-top: 84px; }
-  body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: env(safe-area-inset-bottom); }
   .container { padding: 0 24px; }
   .header-icon { display: none !important; }
   .header-inner { gap: 12px; }
@@ -1138,7 +1149,7 @@ ul { padding: 0; list-style: none; }
   .mnav-item[aria-pressed="true"] { color: var(--terracotta-deep); background: rgba(217, 85, 47, .09); }
   .mnav-item[aria-pressed="true"] svg { fill: currentColor; }
 
-  .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(20px + env(safe-area-inset-bottom)); }
   .checkout-body { grid-template-columns: minmax(0, 1fr); }
   .checkout-aside { position: static; }
   .checkout-brand { display: none; }
@@ -1180,6 +1191,7 @@ ul { padding: 0; list-style: none; }
   .install-btn span { display: none; }
   .bag-btn { height: 44px; padding: 0 13px 0 8px; }
   .bag-label { display: none; }
+  .hamburger-btn { width: 44px; height: 44px; }
   .product-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .product-media { height: 200px; }
   .product-media img { width: 166px; height: 166px; }

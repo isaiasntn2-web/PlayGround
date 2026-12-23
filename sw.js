@@ -1,5 +1,5 @@
 /* Dinners Pizza PWA — service worker */
-const VERSION = 'dinners-v1.0.4';
+const VERSION = 'dinners-v1.0.5';
 const APP_SHELL = [
   './',
   './index.html',
