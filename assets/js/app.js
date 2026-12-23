@@ -316,7 +316,8 @@
     const favFilter = $('#fav-filter-btn');
     favFilter.setAttribute('aria-pressed', String(favActive));
     favFilter.setAttribute('aria-label', favActive ? 'Mostrar todas as categorias' : 'Mostrar apenas favoritos');
-    $('#favorites-btn').setAttribute('aria-pressed', String(favActive));
+    const favBtn = $('#favorites-btn');
+    if (favBtn) favBtn.setAttribute('aria-pressed', String(favActive));
     const mnavFav = $('[data-mnav="favorites"]');
     if (mnavFav) mnavFav.setAttribute('aria-pressed', String(favActive));
 
@@ -2376,6 +2377,8 @@
     layer.classList.add('is-open');
     layer.setAttribute('aria-hidden', 'false');
     layer.scrollTop = 0;
+    const menuToggle = $('#menu-toggle');
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'true');
     updateScrollLock();
     setTimeout(() => {
       if (!isOpen('admin-layer')) return;
@@ -2395,6 +2398,8 @@
     adminConfirmDelete = null;
     adminConfirmRestore = false;
     adminQuery = '';
+    const menuToggle = $('#menu-toggle');
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
     updateScrollLock();
     if (options.restore !== false) restoreFocus('admin');
   }

@@ -149,30 +149,7 @@
         </span>
       </a>
 
-      <nav class="primary-nav" aria-label="Navegação principal">
-        <a href="#cardapio" class="nav-link">Cardápio</a>
-        <a href="#nossa-casa" class="nav-link">Nossa casa</a>
-        <a href="#visite" class="nav-link">Onde estamos</a>
-      </nav>
-
       <div class="header-actions">
-        <span class="status-pill" title="Horário de funcionamento: terça a domingo, 18h às 23h30">
-          <span class="status-dot" aria-hidden="true"></span> Aberto até 23h30
-        </span>
-        <button class="install-btn" type="button" data-install aria-label="Instalar o app da Dinners Pizza">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Instalar app</span>
-        </button>
-        <button class="icon-btn header-icon" id="search-btn" type="button" aria-label="Buscar no cardápio">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
-        <button class="icon-btn header-icon" id="favorites-btn" type="button" aria-label="Ver meus favoritos" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-4.8-3.3-8.2-6.2-8.2-10.1A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 8.2 3c0 3.9-3.4 6.8-8.2 10.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <span class="count-badge" id="fav-count" hidden>0</span>
-        </button>
-        <button class="icon-btn admin-trigger" id="admin-btn" type="button" aria-label="Área DEV: editar cardápio" title="Editar cardápio (DEV)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="15.8" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11.3 12.7 7.9-7.9M15.8 8.2l2.6 2.6M12.8 11.2l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
         <button class="bag-btn" id="open-cart-btn" type="button" aria-label="Abrir sacola">
           <span class="bag-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.2a1.6 1.6 0 0 1-1.6 1.3H8.1a1.6 1.6 0 0 1-1.6-1.3L5.5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -180,6 +157,9 @@
           </span>
           <span class="bag-label">Sacola</span>
           <span class="bag-total" id="bag-total">R$ 0</span>
+        </button>
+        <button class="hamburger-btn" id="menu-toggle" type="button" data-open-admin aria-label="Abrir menu de gestão do cardápio" aria-controls="admin-layer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
     </div>
@@ -408,44 +388,8 @@
         <span>dinners<b>pizza</b></span>
       </a>
       <p class="footer-note">Cardápio digital feito com carinho, massa mãe e muito forno a lenha. <span id="footer-year">2026</span>.</p>
-      <div class="footer-links">
-        <button type="button" class="footer-link" data-install>Instalar app</button>
-        <a class="footer-link" href="#cardapio">Cardápio</a>
-        <a class="footer-link" href="#nossa-casa">Nossa casa</a>
-        <button type="button" class="footer-link footer-dev" data-open-admin>Área DEV</button>
-      </div>
     </div>
   </footer>
-
-  <!-- NAVEGAÇÃO INFERIOR (MOBILE) -->
-  <nav class="mobile-nav" aria-label="Navegação do app">
-    <a class="mnav-item is-active" href="#cardapio" data-mnav="menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15.5H7.5A2.5 2.5 0 0 0 5 21V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H19M9 7.5h6M9 11h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Cardápio</span>
-    </a>
-    <button class="mnav-item" type="button" data-mnav="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Buscar</span>
-    </button>
-    <button class="mnav-item" type="button" data-mnav="favorites" aria-pressed="false">
-      <span class="mnav-icon-wrap">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-4.8-3.3-8.2-6.2-8.2-10.1A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 8.2 3c0 3.9-3.4 6.8-8.2 10.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        <span class="count-badge" id="mnav-fav-count" hidden>0</span>
-      </span>
-      <span>Favoritos</span>
-    </button>
-    <button class="mnav-item" type="button" data-mnav="cart">
-      <span class="mnav-icon-wrap">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.2a1.6 1.6 0 0 1-1.6 1.3H8.1a1.6 1.6 0 0 1-1.6-1.3L5.5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span class="count-badge" id="mnav-bag-count" hidden>0</span>
-      </span>
-      <span>Sacola</span>
-    </button>
-    <button class="mnav-item mnav-admin" type="button" data-mnav="admin">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="15.8" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11.3 12.7 7.9-7.9M15.8 8.2l2.6 2.6M12.8 11.2l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>DEV</span>
-    </button>
-  </nav>
 
   <!-- MODAL DE PRODUTO -->
   <div class="layer product-layer" id="product-modal" aria-hidden="true">
@@ -531,19 +475,19 @@
     </div>
   </div>
 
-  <!-- PAINEL DEV / EDITAR CARDÁPIO -->
+  <!-- MENU LATERAL DE GESTÃO (HAMBÚRGUER) -->
   <div class="admin-layer" id="admin-layer" aria-hidden="true">
     <div class="admin-blob admin-blob-1" aria-hidden="true"></div>
     <div class="admin-blob admin-blob-2" aria-hidden="true"></div>
     <div class="admin-shell" role="dialog" aria-modal="true" aria-labelledby="admin-title" tabindex="-1">
       <header class="admin-top">
-        <span class="admin-brand"><span class="brand-dot" aria-hidden="true"></span> dinners<b>pizza</b> <span class="admin-tag">DEV</span></span>
+        <span class="admin-brand"><span class="brand-dot" aria-hidden="true"></span> dinners<b>pizza</b> <span class="admin-tag">Gestão</span></span>
         <div class="admin-top-actions">
           <button class="pill-btn admin-lock" id="admin-lock" type="button" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             Bloquear
           </button>
-          <button class="modal-close modal-close-static" id="admin-close" type="button" aria-label="Fechar painel DEV">
+          <button class="modal-close modal-close-static" id="admin-close" type="button" aria-label="Fechar menu de gestão">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
         </div>
