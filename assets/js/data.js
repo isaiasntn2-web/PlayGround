@@ -1,4 +1,4 @@
-/* Manjericão — dados do cardápio (edite aqui para atualizar pratos e preços) */
+/* Dinners Pizza — dados do cardápio (edite aqui para atualizar pratos e preços) */
 (function () {
   const size = (id, label, detail, price) => ({ id, label, detail, price });
   const extra = (id, label, desc, price) => ({ id, label, desc, price });

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Manjericão Cozinha Viva — aplicação do cardápio (PWA)
+   Dinners Pizza — aplicação do cardápio (PWA)
    ========================================================================== */
 (function () {
   'use strict';
@@ -7,8 +7,12 @@
   const CATEGORIES = window.MENU_CATEGORIES || [];
   const PRODUCTS = window.MENU_PRODUCTS || [];
   const HERO_SLIDES = window.HERO_SLIDES || [];
-  const STORAGE_KEY = 'manjericao.cardapio.v1';
-  const COUPON_CODE = 'MANJERICAO10';
+  const DEFAULT_PRODUCTS = JSON.parse(JSON.stringify(PRODUCTS));
+  const STORAGE_KEY = 'dinners.cardapio.v1';
+  const MENU_STORAGE_KEY = 'dinners.cardapio.menu.v1';
+  const DEV_PASSWORD_SHA256 = 'c830962e51e901ecbc4620f1b1ba14081d2f14bd1056b5cd455ab516efcd91a2';
+  const DEV_PASSWORD_FNV = '7b8fd597';
+  const COUPON_CODE = 'DINNERS10';
   const FREE_DELIVERY_MIN = 120;
   const DELIVERY_FEE = 7.9;
   const MAX_EXTRAS = 3;
@@ -74,7 +78,13 @@
   let checkoutSending = false;
   let checkoutTimer = null;
   let emptyMode = 'default';
-  const focusReturn = { product: null, cart: null, install: null, checkout: null };
+  let adminUnlocked = false;
+  let adminView = 'gate';
+  let adminDraft = null;
+  let adminQuery = '';
+  let adminConfirmDelete = null;
+  let adminConfirmRestore = false;
+  const focusReturn = { product: null, cart: null, install: null, checkout: null, admin: null };
 
   /* ───────── Utilidades ───────── */
   function money(value, opts = {}) {
@@ -109,7 +119,11 @@
     const cat = categoryById(product.category);
     return { a: cat.tintA || '#F4C8B6', b: cat.tintB || '#FAE2D6', word: cat.cardWord || 'casa' };
   }
-  function productImage(product) { return product.image || `assets/img/${product.id}.webp`; }
+  function productImage(product) {
+    if (product.image) return product.image;
+    if (DEFAULT_PRODUCTS.some((p) => p.id === product.id)) return `assets/img/${product.id}.webp`;
+    return 'assets/img/pizza-margherita.webp';
+  }
   function basePrice(product) { return product.sizes && product.sizes.length ? product.sizes[0].price : product.price; }
   function hashCode(str) { let h = 0; for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0; return Math.abs(h); }
   function parseMoneyBR(value) {
@@ -176,7 +190,7 @@
   /* ───────── Camadas e foco ───────── */
   function isOpen(id) { const el = $('#' + id); return Boolean(el && el.classList.contains('is-open')); }
   function updateScrollLock() {
-    const anyOpen = isOpen('product-modal') || isOpen('cart-layer') || isOpen('checkout-layer') || isOpen('install-modal');
+    const anyOpen = isOpen('product-modal') || isOpen('cart-layer') || isOpen('checkout-layer') || isOpen('install-modal') || isOpen('admin-layer');
     document.body.classList.toggle('no-scroll', anyOpen);
   }
   function getFocusable(root) {
@@ -428,10 +442,32 @@
 
   /* ───────── Herói / carrossel ───────── */
   const HERO_MOBILE_WORD = { margherita: '4rem', ravioli: '4.9rem', spritz: '4.9rem' };
+  function availableHeroSlides() {
+    return HERO_SLIDES.filter((slide) => Boolean(productById(slide.productId)));
+  }
+  function renderHeroDots() {
+    const pager = $('.hero-pager');
+    if (!pager) return;
+    const slides = availableHeroSlides();
+    const activeIndex = Math.min(state.heroIndex, Math.max(0, slides.length - 1));
+    pager.innerHTML = slides.map((slide, i) => {
+      const product = productById(slide.productId);
+      const label = product ? product.name : slide.word;
+      return `<button class="hero-dot ${i === activeIndex ? 'is-active' : ''}" type="button" role="tab" aria-selected="${i === activeIndex}" aria-label="${esc(label)}" data-hero="${i}"></button>`;
+    }).join('') + '<span class="hero-index" id="hero-index"></span>';
+  }
   function applyHero(index) {
-    const slide = HERO_SLIDES[index];
-    if (!slide) return;
+    const slides = availableHeroSlides();
+    if (!slides.length) {
+      const stage = $('#hero-stage');
+      if (stage) stage.style.visibility = 'hidden';
+      return;
+    }
+    const safeIndex = Math.max(0, Math.min(Number(index) || 0, slides.length - 1));
+    const slide = slides[safeIndex];
+    const product = productById(slide.productId);
     const stage = $('#hero-stage');
+    stage.style.visibility = '';
     stage.style.setProperty('--stage-a', slide.tintA);
     stage.style.setProperty('--stage-b', slide.tintB);
     stage.style.setProperty('--word-color', slide.wordColor);
@@ -440,24 +476,27 @@
     $('#hero-kicker').textContent = slide.kicker;
     $('#hero-tag').textContent = slide.tag;
     $('#hero-cat').textContent = slide.category;
-    $('#hero-name').textContent = productById(slide.productId)?.name || '';
+    $('#hero-name').textContent = product ? product.name : '';
     $('#hero-note').textContent = slide.heroNote;
-    $('#hero-price').textContent = money(slide.priceFrom);
+    $('#hero-price').textContent = money(basePrice(product) || slide.priceFrom);
     const img = $('#hero-img');
-    img.src = slide.image;
+    img.src = product ? productImage(product) : slide.image;
     img.alt = slide.imgAlt;
-    $('#hero-plate').setAttribute('aria-label', `Ver detalhes de ${productById(slide.productId)?.name || 'prato em destaque'}`);
+    $('#hero-plate').setAttribute('aria-label', `Ver detalhes de ${product ? product.name : 'prato em destaque'}`);
+    $('#hero-add').disabled = !product;
     $('#hero-ings').innerHTML = slide.ings.map((ing, i) => `
       <span class="hero-ing hero-ing-${i + 1}"><svg viewBox="0 0 100 100"><use href="#ing-${ing}"></use></svg></span>`).join('');
     $$('.hero-dot').forEach((dot, i) => {
-      dot.classList.toggle('is-active', i === index);
-      dot.setAttribute('aria-selected', String(i === index));
+      dot.classList.toggle('is-active', i === safeIndex);
+      dot.setAttribute('aria-selected', String(i === safeIndex));
     });
-    $('#hero-index').textContent = `${String(index + 1).padStart(2, '0')} / ${String(HERO_SLIDES.length).padStart(2, '0')}`;
+    const indexEl = $('#hero-index');
+    if (indexEl) indexEl.textContent = `${String(safeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
   }
   function setHero(index, animate = true) {
-    if (!HERO_SLIDES.length) return;
-    const next = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+    const slides = availableHeroSlides();
+    if (!slides.length) return;
+    const next = (index + slides.length) % slides.length;
     if (next === state.heroIndex) { applyHero(next); return; }
     state.heroIndex = next;
     const stage = $('#hero-stage');
@@ -473,7 +512,8 @@
     }, 240);
   }
   function currentHeroProduct() {
-    const slide = HERO_SLIDES[state.heroIndex];
+    const slides = availableHeroSlides();
+    const slide = slides[state.heroIndex];
     return slide ? productById(slide.productId) : null;
   }
 
@@ -1150,7 +1190,7 @@
     const now = new Date();
     const from = new Date(now.getTime() + (pickup ? 15 : 35) * 60000);
     const to = new Date(now.getTime() + (pickup ? 25 : 45) * 60000);
-    const code = `MJ-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `DP-${Math.floor(1000 + Math.random() * 9000)}`;
     const order = {
       code,
       createdAt: now.toISOString(),
@@ -1356,7 +1396,7 @@
     const steps = $('#install-steps');
     const now = $('#install-now');
     const done = $('#install-done');
-    if (title) title.innerHTML = installed ? 'O Manjericão já está <em>com você</em>.' : 'Leve o Manjericão <em>com você</em>.';
+    if (title) title.innerHTML = installed ? 'A Dinners Pizza já está <em>com você</em>.' : 'Leve a Dinners Pizza <em>com você</em>.';
     if (lead) {
       lead.textContent = installed
         ? 'O cardápio está instalado neste dispositivo. Abra pelo ícone na sua tela inicial e peça mesmo sem internet.'
@@ -1396,7 +1436,7 @@
     const headerBtn = $('.header-actions .install-btn');
     if (headerBtn) headerBtn.classList.add('is-hidden');
     refreshInstallModal();
-    if (announce && !wasInstalled) showToast('Manjericão instalado no seu dispositivo');
+    if (announce && !wasInstalled) showToast('Dinners Pizza instalado no seu dispositivo');
   }
   async function handleInstallNow() {
     if (!deferredPrompt) { refreshInstallModal(); return; }
@@ -1415,7 +1455,7 @@
     if (now) now.disabled = false;
     if (accepted) {
       markInstalled(false);
-      showToast('Manjericão instalado! Agora é só abrir pelo ícone.');
+      showToast('Dinners Pizza instalado! Agora é só abrir pelo ícone.');
       closeInstall({ restore: false });
     } else {
       refreshInstallModal();
@@ -1448,6 +1488,7 @@
 
   /* ───────── Foco preso nas camadas ───────── */
   function activeLayerId() {
+    if (isOpen('admin-layer')) return 'admin-layer';
     if (isOpen('install-modal')) return 'install-modal';
     if (isOpen('checkout-layer')) return 'checkout-layer';
     if (isOpen('cart-layer')) return 'cart-layer';
@@ -1460,7 +1501,8 @@
     const layer = $('#' + id);
     if (!layer) return;
     let scope = layer;
-    if (id === 'install-modal') scope = $('.install-modal', layer) || layer;
+    if (id === 'admin-layer') scope = $('.admin-shell', layer) || layer;
+    else if (id === 'install-modal') scope = $('.install-modal', layer) || layer;
     else if (id === 'checkout-layer') scope = $('.checkout-shell', layer) || layer;
     else if (id === 'cart-layer') scope = $('.cart-drawer', layer) || layer;
     else if (id === 'product-modal') scope = $('.product-modal', layer) || layer;
@@ -1492,6 +1534,7 @@
   }
   function handleKeydown(event) {
     if (event.key === 'Escape') {
+      if (isOpen('admin-layer')) { event.preventDefault(); closeAdmin(); return; }
       if (isOpen('install-modal')) { event.preventDefault(); closeInstall(); return; }
       if (isOpen('checkout-layer')) {
         event.preventDefault();
@@ -1510,12 +1553,18 @@
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
+    if (target.closest('[data-open-admin], #admin-btn, [data-mnav="admin"]')) {
+      event.preventDefault();
+      openAdmin();
+      return;
+    }
+    if (target.closest('#product-modal, #cart-layer, #checkout-layer, #install-modal, #admin-layer')) return;
+
     if (target.closest('[data-install]')) {
       event.preventDefault();
       openInstall();
       return;
     }
-    if (target.closest('#product-modal, #cart-layer, #checkout-layer, #install-modal')) return;
 
     const openTrigger = target.closest('[data-open-product]');
     if (openTrigger) {
@@ -1877,7 +1926,7 @@
   const HERO_INTERVAL = 7600;
   let heroPaused = false;
   function heroCanAutoplay() {
-    if (prefersReducedMotion() || document.hidden || heroPaused || HERO_SLIDES.length < 2) return false;
+    if (prefersReducedMotion() || document.hidden || heroPaused || availableHeroSlides().length < 2) return false;
     if (activeLayerId()) return false;
     const stage = $('#hero-stage');
     if (!stage) return false;
@@ -1886,7 +1935,7 @@
   }
   function scheduleHero() {
     clearTimeout(heroAutoTimer);
-    if (prefersReducedMotion() || HERO_SLIDES.length < 2) return;
+    if (prefersReducedMotion() || availableHeroSlides().length < 2) return;
     heroAutoTimer = setTimeout(() => {
       if (heroCanAutoplay()) setHero(state.heroIndex + 1, true);
       scheduleHero();
@@ -1910,6 +1959,989 @@
         input.blur();
       }
     });
+  }
+
+  /* ───────── Área DEV: edição do cardápio ───────── */
+  const ADMIN_ICONS = {
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.8 19.2.9-3.7L16.4 4.8a1.8 1.8 0 0 1 2.6 0l.2.2a1.8 1.8 0 0 1 0 2.6L8.5 18.3l-3.7.9ZM14.6 6.6l2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m0 0 5.5-5.5M5 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 19 6v5.4c0 4.3-2.9 7.5-7 9.4-4.1-1.9-7-5.1-7-9.4V6l7-2.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2.1 2.1 4-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function realCategories() {
+    const list = CATEGORIES.filter((c) => c.id !== 'destaques');
+    return list.length ? list : CATEGORIES.slice();
+  }
+  function adminSlug(value) {
+    return normalize(value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/-{2,}/g, '-').slice(0, 56);
+  }
+  function parseAdminPrice(raw) {
+    const text = String(raw == null ? '' : raw).replace(/[^\d.,-]/g, '').trim();
+    if (!text) return NaN;
+    const normalized = text.includes(',') ? text.replace(/\./g, '').replace(',', '.') : text;
+    const n = Number(normalized);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function adminPriceValue(value) {
+    if (value === '' || value == null) return '';
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '';
+    return Number.isInteger(n) ? String(n) : String(round2(n)).replace('.', ',');
+  }
+  function normalizeStoredProduct(raw) {
+    const cats = realCategories();
+    const cat = CATEGORIES.find((c) => c.id === raw.category && c.id !== 'destaques') || cats[0];
+    if (!cat) return null;
+    const sizes = Array.isArray(raw.sizes) && raw.sizes.length
+      ? raw.sizes.filter((s) => s && s.label).map((s, i) => ({
+          id: String(s.id || `tamanho-${i + 1}`), label: String(s.label || '').slice(0, 60),
+          detail: String(s.detail || '').slice(0, 100), price: Number(s.price) || 0
+        }))
+      : null;
+    const product = {
+      id: String(raw.id), name: String(raw.name || '').slice(0, 100), category: cat.id,
+      word: String(raw.word || cat.cardWord || 'casa').toLowerCase(),
+      itemLabel: String(raw.itemLabel || cat.label || 'Prato').slice(0, 40),
+      badge: raw.badge ? String(raw.badge).slice(0, 24) : null,
+      badgeTone: raw.badgeTone === 'green' || raw.badgeTone === 'butter' || raw.badgeTone === 'terracotta' ? raw.badgeTone : (raw.badge ? 'terracotta' : null),
+      featured: Boolean(raw.featured),
+      description: String(raw.description || ''),
+      ingredients: Array.isArray(raw.ingredients) ? raw.ingredients.filter((k) => ING_LABELS[k]) : [],
+      summary: String(raw.summary || ''),
+      serves: String(raw.serves || ''), prep: String(raw.prep || ''),
+      sizes: sizes && sizes.length ? sizes : null,
+      extras: Array.isArray(raw.extras) ? raw.extras.filter((e) => e && e.label).map((e, i) => ({
+        id: String(e.id || `extra-${i + 1}`), label: String(e.label || '').slice(0, 60),
+        desc: String(e.desc || '').slice(0, 120), price: Number(e.price) || 0
+      })) : [],
+      note: raw.note ? String(raw.note) : null
+    };
+    if (Array.isArray(raw.sizes) && raw.sizes.length && !product.sizes) {
+      product.price = Number(raw.price) || 0;
+    } else if (!product.sizes) {
+      product.price = Number(raw.price) || 0;
+    }
+    if (raw.image) product.image = String(raw.image);
+    return product;
+  }
+  function loadMenuData() {
+    try {
+      const raw = localStorage.getItem(MENU_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.products)) return;
+      const products = saved.products.map(normalizeStoredProduct).filter(Boolean);
+      PRODUCTS.splice(0, PRODUCTS.length, ...products);
+    } catch (err) { /* dados locais inválidos: mantém o cardápio padrão */ }
+  }
+  function saveMenuData() {
+    try {
+      localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify({ version: 1, savedAt: Date.now(), products: PRODUCTS }));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+  async function adminPasswordDigest(value) {
+    if (window.crypto && window.crypto.subtle && typeof TextEncoder === 'function') {
+      try {
+        const bytes = new TextEncoder().encode(String(value));
+        const buffer = await window.crypto.subtle.digest('SHA-256', bytes);
+        const hex = Array.from(new Uint8Array(buffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        return { algo: 'sha256', hex };
+      } catch (err) { /* usa o resumo alternativo */ }
+    }
+    let hash = 2166136261;
+    const text = String(value);
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return { algo: 'fnv', hex: (hash >>> 0).toString(16).padStart(8, '0') };
+  }
+
+  function adminGateMarkup() {
+    return `
+      <div class="admin-gate">
+        <div class="admin-gate-icon" aria-hidden="true">${ADMIN_ICONS.lock}</div>
+        <span class="eyebrow">Acesso restrito</span>
+        <h1 id="admin-title">Área <em class="admin-title-em">DEV</em></h1>
+        <p>Digite a senha DEV para adicionar, alterar ou remover itens do cardápio da Dinners Pizza.</p>
+        <form id="admin-login-form" novalidate>
+          <div class="admin-password-field">
+            <input id="admin-login-password" name="password" type="password" autocomplete="current-password" placeholder="Senha DEV" aria-label="Senha DEV" aria-describedby="admin-login-error" required>
+            <span class="admin-input-icon" aria-hidden="true">${ADMIN_ICONS.lock}</span>
+          </div>
+          <div class="admin-gate-error" id="admin-login-error" role="alert"></div>
+          <div class="admin-gate-actions">
+            <button class="btn btn-primary" type="submit">Entrar no modo DEV ${ICONS.arrow}</button>
+          </div>
+        </form>
+        <div class="admin-gate-foot">${ADMIN_ICONS.shield}<span>Proteção local do navegador · alterações ficam neste dispositivo</span></div>
+      </div>`;
+  }
+
+  function adminProductSearchBlob(product) {
+    const cat = CATEGORIES.find((c) => c.id === product.category);
+    return normalize([product.name, product.description, product.summary, product.itemLabel, cat ? cat.label : ''].join(' '));
+  }
+  function adminListMarkup() {
+    const realCats = realCategories();
+    const featured = PRODUCTS.filter((p) => p.featured).length;
+    const cards = PRODUCTS.map((product) => {
+      const cat = CATEGORIES.find((c) => c.id === product.category);
+      const confirming = adminConfirmDelete === product.id;
+      const badge = product.badge ? `<span class="badge badge-${product.badgeTone || 'green'}">${esc(product.badge)}</span>` : '';
+      const featuredBadge = product.featured ? '<span class="badge badge-butter">Destaque</span>' : '';
+      return `
+        <article class="admin-item" data-admin-id="${esc(product.id)}" data-admin-search="${esc(adminProductSearchBlob(product))}">
+          <div class="admin-item-thumb"><img src="${esc(productImage(product))}" alt="${esc(product.name)}" width="64" height="64" loading="lazy"></div>
+          <div class="admin-item-info">
+            <div class="admin-item-top">
+              <span class="admin-item-cat">${esc(cat ? cat.label : product.category)}</span>
+              ${badge}${featuredBadge}
+            </div>
+            <h3>${esc(product.name)}</h3>
+            <p>${esc(product.summary || product.description)}</p>
+          </div>
+          <div class="admin-item-price">
+            <small>${product.sizes && product.sizes.length > 1 ? 'a partir de' : 'preço'}</small>
+            <strong>${money(basePrice(product))}</strong>
+          </div>
+          <div class="admin-item-actions">
+            <button class="admin-action-btn" type="button" data-admin-edit="${esc(product.id)}" aria-label="Editar ${esc(product.name)}">${ADMIN_ICONS.edit}<span>Editar</span></button>
+            <button class="admin-action-btn danger ${confirming ? 'is-confirming' : ''}" type="button" data-admin-delete="${esc(product.id)}" aria-label="${confirming ? 'Confirmar remoção de' : 'Remover'} ${esc(product.name)}">${ICONS.trash}<span>${confirming ? 'Confirmar?' : 'Remover'}</span></button>
+          </div>
+        </article>`;
+    }).join('');
+    return `
+      <div class="admin-head">
+        <div>
+          <span class="eyebrow">Dinners Pizza · edição do cardápio</span>
+          <h1 id="admin-title">Editar <em>cardápio</em></h1>
+          <p class="admin-lead">Adicione pratos novos, ajuste preços, descrições e fotos ou remova itens. O que você salvar aqui aparece na hora para quem abre o cardápio neste dispositivo.</p>
+        </div>
+        <div class="admin-stats" aria-label="Resumo do cardápio">
+          <span class="admin-stat"><b>${PRODUCTS.length}</b> ${PRODUCTS.length === 1 ? 'prato' : 'pratos'}</span>
+          <span class="admin-stat"><b>${realCats.length}</b> categorias</span>
+          <span class="admin-stat"><b>${featured}</b> ${featured === 1 ? 'destaque' : 'destaques'}</span>
+        </div>
+      </div>
+      <div class="admin-toolbar">
+        <label class="admin-search" for="admin-search-input">
+          ${ADMIN_ICONS.search}
+          <input id="admin-search-input" type="search" placeholder="Buscar prato, categoria ou ingrediente" value="${esc(adminQuery)}" autocomplete="off">
+        </label>
+        <div class="admin-toolbar-actions">
+          <button class="btn btn-ghost admin-restore ${adminConfirmRestore ? 'is-confirming' : ''}" type="button" data-admin-restore>
+            ${adminConfirmRestore ? 'Confirmar restauração' : 'Restaurar padrão'}
+          </button>
+          <button class="btn btn-primary" id="admin-new-btn" type="button" data-admin-new>
+            ${ADMIN_ICONS.plus} Novo prato
+          </button>
+        </div>
+      </div>
+      ${adminConfirmRestore ? '<p class="admin-foot-note" style="justify-content:flex-start;margin:-6px 0 14px">Clique de novo para descartar as alterações locais e voltar ao cardápio original.</p>' : ''}
+      <div class="admin-list" id="admin-list">${cards}</div>
+      <div class="admin-empty" id="admin-empty" ${PRODUCTS.length ? 'hidden' : ''}>O cardápio está vazio. Toque em “Novo prato” para adicionar o primeiro item ou restaure o cardápio padrão.</div>
+      <div class="admin-empty" id="admin-no-results" hidden>Nenhum prato encontrado para essa busca. Tente outro termo.</div>
+      <div class="admin-foot-note">${ADMIN_ICONS.shield}<span>As edições são salvas automaticamente neste navegador (armazenamento local).</span></div>`;
+  }
+
+  function adminSizeRowMarkup(size = {}) {
+    return `
+      <div class="admin-repeater-row" data-size-row data-size-id="${esc(size.id || '')}">
+        <input data-size-field="label" type="text" placeholder="Nome (ex.: Média)" aria-label="Nome do tamanho" value="${esc(size.label || '')}">
+        <input data-size-field="detail" type="text" placeholder="Detalhe (ex.: 6 fatias · 30 cm)" aria-label="Detalhe do tamanho" value="${esc(size.detail || '')}">
+        <input data-size-field="price" type="text" inputmode="decimal" placeholder="Preço (R$)" aria-label="Preço do tamanho" value="${esc(adminPriceValue(size.price))}">
+        <button class="admin-remove-row" type="button" data-remove-size aria-label="Remover tamanho">×</button>
+      </div>`;
+  }
+  function adminExtraRowMarkup(extra = {}) {
+    return `
+      <div class="admin-repeater-row admin-extra-row" data-extra-row data-extra-id="${esc(extra.id || '')}">
+        <input data-extra-field="label" type="text" placeholder="Nome (ex.: Borda de catupiry)" aria-label="Nome do adicional" value="${esc(extra.label || '')}">
+        <input data-extra-field="desc" type="text" placeholder="Descrição curta (opcional)" aria-label="Descrição do adicional" value="${esc(extra.desc || '')}">
+        <input data-extra-field="price" type="text" inputmode="decimal" placeholder="Preço (R$)" aria-label="Preço do adicional" value="${esc(adminPriceValue(extra.price))}">
+        <button class="admin-remove-row" type="button" data-remove-extra aria-label="Remover adicional">×</button>
+      </div>`;
+  }
+
+  function adminFormMarkup() {
+    const d = adminDraft;
+    const cats = realCategories();
+    const selectedCategory = cats.some((c) => c.id === d.category) ? d.category : cats[0].id;
+    const catOptions = cats.map((c) => `<option value="${esc(c.id)}" ${c.id === selectedCategory ? 'selected' : ''}>${esc(c.label)}</option>`).join('');
+    const toneOptions = [['terracotta', 'Vermelho'], ['green', 'Verde'], ['butter', 'Dourado']].map(([value, label]) =>
+      `<option value="${value}" ${d.badgeTone === value ? 'selected' : ''}>${label}</option>`).join('');
+    const ingredients = Object.keys(ING_LABELS).map((key) => `
+      <label class="admin-check">
+        <input type="checkbox" name="ingredients" value="${esc(key)}" ${d.ingredients.includes(key) ? 'checked' : ''}>
+        <span>${esc(ING_LABELS[key])}</span>
+      </label>`).join('');
+    const sizeRows = d.sizes.length ? d.sizes.map(adminSizeRowMarkup).join('') : '';
+    const extraRows = d.extras.length ? d.extras.map(adminExtraRowMarkup).join('') : '';
+    const errors = Array.isArray(d.errors) ? d.errors : [];
+    const errorsHtml = errors.length
+      ? `<div class="admin-error-box" id="admin-form-error" role="alert" tabindex="-1"><strong>Revise os campos abaixo</strong><ul>${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`
+      : '<div class="admin-error-box" id="admin-form-error" role="alert" tabindex="-1" hidden></div>';
+
+    return `
+      <div class="admin-form-head">
+        <button class="admin-back-btn" type="button" data-admin-back>${ADMIN_ICONS.back}<span>Voltar à lista</span></button>
+        <span class="eyebrow">${d.isNew ? 'Novo item do cardápio' : `Editando · ${esc(d.id)}`}</span>
+        <h1 id="admin-title">${d.isNew ? 'Novo <em>prato</em>' : 'Editar <em>prato</em>'}</h1>
+      </div>
+      <form class="admin-form" id="admin-form" novalidate>
+        ${errorsHtml}
+        <div class="admin-form-card">
+          <div class="admin-form-section">
+            <h2>Identificação</h2>
+            <div class="admin-form-grid">
+              <div class="field span-2">
+                <label for="admin-name">Nome do prato <small>obrigatório</small></label>
+                <input id="admin-name" name="name" type="text" maxlength="100" placeholder="Ex.: Pizza Quatro Queijos" value="${esc(d.name)}" required>
+              </div>
+              <div class="field">
+                <label for="admin-category">Categoria <small>obrigatório</small></label>
+                <select id="admin-category" name="category">${catOptions}</select>
+              </div>
+              <div class="field">
+                <label for="admin-item-label">Rótulo do item <small>opcional</small></label>
+                <input id="admin-item-label" name="itemLabel" type="text" maxlength="40" placeholder="Ex.: Pizza artesanal" value="${esc(d.itemLabel)}">
+              </div>
+              <div class="field">
+                <label for="admin-word">Palavra decorativa <small>opcional</small></label>
+                <input id="admin-word" name="word" type="text" maxlength="20" placeholder="Ex.: margherita" value="${esc(d.word)}">
+                <span class="admin-hint">Aparece em letras grandes atrás da foto.</span>
+              </div>
+              <div class="field">
+                <label for="admin-badge">Selo <small>opcional</small></label>
+                <input id="admin-badge" name="badge" type="text" maxlength="24" placeholder="Ex.: Mais pedido" value="${esc(d.badge)}">
+              </div>
+              <div class="field">
+                <label for="admin-badge-tone">Cor do selo</label>
+                <select id="admin-badge-tone" name="badgeTone">${toneOptions}</select>
+              </div>
+              <div class="field span-2">
+                <label class="admin-check" style="margin-bottom:0">
+                  <input type="checkbox" name="featured" ${d.featured ? 'checked' : ''}>
+                  <span><strong>Mostrar em Destaques</strong><small>O prato aparece na aba “Destaques” e pode ilustrar o carrossel da home.</small></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-section">
+            <h2>Descrição e detalhes</h2>
+            <div class="admin-form-grid">
+              <div class="field span-2">
+                <label for="admin-description">Descrição <small>obrigatório</small></label>
+                <textarea id="admin-description" name="description" maxlength="420" placeholder="Conte o que vai no prato, como é preparado e o que o torna especial." required>${esc(d.description)}</textarea>
+              </div>
+              <div class="field span-2">
+                <label for="admin-summary">Resumo de ingredientes <small>opcional</small></label>
+                <input id="admin-summary" name="summary" type="text" maxlength="100" placeholder="Ex.: Tomate · Búfala · Manjericão" value="${esc(d.summary)}">
+                <span class="admin-hint">Linha curta exibida nos cards. Se ficar vazia, usamos os ingredientes marcados abaixo.</span>
+              </div>
+              <div class="field">
+                <label for="admin-serves">Porção <small>opcional</small></label>
+                <input id="admin-serves" name="serves" type="text" maxlength="60" placeholder="Ex.: Serve 2 a 3 pessoas" value="${esc(d.serves)}">
+              </div>
+              <div class="field">
+                <label for="admin-prep">Tempo de preparo <small>opcional</small></label>
+                <input id="admin-prep" name="prep" type="text" maxlength="40" placeholder="Ex.: 25–35 min" value="${esc(d.prep)}">
+              </div>
+              <div class="field span-2">
+                <label>Ingredientes em destaque <small>ícones e filtro de busca</small></label>
+                <div class="admin-ings-grid">${ingredients}</div>
+              </div>
+              <div class="field span-2">
+                <label for="admin-note">Observação / alergênicos <small>opcional</small></label>
+                <input id="admin-note" name="note" type="text" maxlength="160" placeholder="Ex.: Contém glúten e derivados de leite." value="${esc(d.note)}">
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-section">
+            <h2>Preço e porções</h2>
+            <label class="admin-check">
+              <input type="checkbox" name="hasSizes" ${d.hasSizes ? 'checked' : ''}>
+              <span><strong>Vender em tamanhos diferentes</strong><small>Ative para cadastrar opções como Pequena, Média e Grande. Desative para um preço único.</small></span>
+            </label>
+            <div class="admin-single-wrap" ${d.hasSizes ? 'hidden' : ''}>
+              <div class="admin-price-grid">
+                <div class="field">
+                  <label for="admin-price">Preço <small>obrigatório</small></label>
+                  <input id="admin-price" name="price" type="text" inputmode="decimal" placeholder="Ex.: 48,00" value="${esc(adminPriceValue(d.price))}">
+                  <span class="admin-hint">Valor único do prato em reais.</span>
+                </div>
+              </div>
+            </div>
+            <div class="admin-sizes-wrap" ${d.hasSizes ? '' : 'hidden'}>
+              <div class="admin-repeater-head">
+                <span>Tamanhos</span>
+                <button class="admin-add-row" type="button" data-add-size>${ADMIN_ICONS.plus} Adicionar tamanho</button>
+              </div>
+              <div class="admin-repeater" id="admin-sizes-repeater">${sizeRows}</div>
+              <span class="admin-hint">O menor preço aparece como “a partir de” no cardápio.</span>
+            </div>
+          </div>
+
+          <div class="admin-form-section">
+            <h2>Adicionais</h2>
+            <div class="admin-repeater-head">
+              <span>Opções extras que o cliente pode marcar</span>
+              <button class="admin-add-row" type="button" data-add-extra>${ADMIN_ICONS.plus} Adicionar adicional</button>
+            </div>
+            <div class="admin-repeater" id="admin-extras-repeater">${extraRows}</div>
+            <span class="admin-hint">Deixe vazio se o prato não tiver adicionais. O preço pode ser zero.</span>
+          </div>
+
+          <div class="admin-form-section">
+            <h2>Imagem</h2>
+            <div class="admin-image-row">
+              <div class="admin-image-preview"><img id="admin-image-preview" src="${esc(d.imagePreview || d.defaultImage)}" alt="Prévia da imagem do prato"></div>
+              <div>
+                <div class="admin-repeater-head" style="margin-bottom:6px"><span>Foto do prato</span></div>
+                <button class="admin-upload-btn" type="button" data-admin-pick-image>${ADMIN_ICONS.upload} Escolher imagem</button>
+                <button class="admin-upload-btn" type="button" data-admin-image-default style="margin-left:6px">Usar imagem padrão</button>
+                <input class="admin-upload-input" id="admin-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" tabindex="-1" aria-hidden="true">
+                <span class="admin-upload-hint">A imagem é redimensionada e guardada neste dispositivo. Prefira fotos quadradas.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-form-actions">
+            <button class="btn btn-ghost" type="button" data-admin-back>Cancelar</button>
+            <button class="btn btn-primary" type="submit">${d.isNew ? 'Adicionar ao cardápio' : 'Salvar alterações'}</button>
+          </div>
+        </div>
+      </form>`;
+  }
+
+  function renderAdmin() {
+    const layer = $('#admin-layer');
+    const content = $('#admin-content');
+    if (!layer || !content) return;
+    const lock = $('#admin-lock');
+    if (lock) lock.hidden = !adminUnlocked || adminView === 'gate';
+    if (!adminUnlocked || adminView === 'gate') {
+      content.innerHTML = adminGateMarkup();
+      return;
+    }
+    if (adminView === 'form' && adminDraft) {
+      content.innerHTML = adminFormMarkup();
+      return;
+    }
+    adminView = 'list';
+    content.innerHTML = adminListMarkup();
+    applyAdminFilter();
+  }
+
+  function applyAdminFilter() {
+    const list = $('#admin-list');
+    if (!list) return;
+    const q = normalize(adminQuery);
+    const items = $$('.admin-item', list);
+    let visible = 0;
+    items.forEach((item) => {
+      const match = !q || (item.dataset.adminSearch || '').includes(q);
+      item.hidden = !match;
+      if (match) visible += 1;
+    });
+    const empty = $('#admin-empty');
+    const noResults = $('#admin-no-results');
+    if (empty) empty.hidden = items.length > 0;
+    if (noResults) noResults.hidden = !(items.length > 0 && visible === 0);
+  }
+
+  function openAdmin() {
+    const layer = $('#admin-layer');
+    const shell = $('.admin-shell', layer || document);
+    if (!layer || !shell) return;
+    if (isOpen('admin-layer')) return;
+    focusReturn.admin = document.activeElement;
+    adminUnlocked = false;
+    adminView = 'gate';
+    adminDraft = null;
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    adminQuery = '';
+    renderAdmin();
+    layer.classList.add('is-open');
+    layer.setAttribute('aria-hidden', 'false');
+    layer.scrollTop = 0;
+    updateScrollLock();
+    setTimeout(() => {
+      if (!isOpen('admin-layer')) return;
+      const gateInput = $('#admin-login-password');
+      if (gateInput) gateInput.focus({ preventScroll: true });
+      else shell.focus({ preventScroll: true });
+    }, 80);
+  }
+  function closeAdmin(options = {}) {
+    const layer = $('#admin-layer');
+    if (!layer || !layer.classList.contains('is-open')) return;
+    layer.classList.remove('is-open');
+    layer.setAttribute('aria-hidden', 'true');
+    adminUnlocked = false;
+    adminView = 'gate';
+    adminDraft = null;
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    adminQuery = '';
+    updateScrollLock();
+    if (options.restore !== false) restoreFocus('admin');
+  }
+  function lockAdmin() {
+    adminUnlocked = false;
+    adminView = 'gate';
+    adminDraft = null;
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    adminQuery = '';
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    setTimeout(() => {
+      const gateInput = $('#admin-login-password');
+      if (gateInput) gateInput.focus({ preventScroll: true });
+    }, 40);
+    showToast('Painel DEV bloqueado');
+  }
+  function adminShowLoginError(message) {
+    const error = $('#admin-login-error');
+    if (error) {
+      error.textContent = message;
+      error.classList.remove('is-shake');
+      void error.offsetWidth;
+      error.classList.add('is-shake');
+    }
+    const input = $('#admin-login-password');
+    if (input) {
+      input.focus({ preventScroll: true });
+      if (message) input.select();
+    }
+  }
+  async function attemptAdminLogin(form) {
+    const input = $('#admin-login-password');
+    const submit = form.querySelector('button[type="submit"]');
+    const value = input ? input.value : '';
+    if (!value) {
+      adminShowLoginError('Digite a senha DEV para continuar.');
+      return;
+    }
+    if (submit) submit.disabled = true;
+    const digest = await adminPasswordDigest(value);
+    const ok = (digest.algo === 'sha256' && digest.hex === DEV_PASSWORD_SHA256)
+      || (digest.algo === 'fnv' && digest.hex === DEV_PASSWORD_FNV);
+    if (!isOpen('admin-layer')) return;
+    if (submit) submit.disabled = false;
+    if (!ok) {
+      if (input) input.value = '';
+      adminShowLoginError('Senha DEV incorreta. Confira e tente novamente.');
+      return;
+    }
+    adminUnlocked = true;
+    adminView = 'list';
+    adminQuery = '';
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    const shell = $('.admin-shell');
+    if (shell) shell.focus({ preventScroll: true });
+    showToast('Modo DEV desbloqueado');
+  }
+
+  function draftFromProduct(product) {
+    const isDefault = DEFAULT_PRODUCTS.some((p) => p.id === product.id);
+    return {
+      id: product.id, isNew: false,
+      name: product.name || '',
+      category: product.category,
+      itemLabel: product.itemLabel || '',
+      badge: product.badge || '',
+      badgeTone: product.badgeTone || 'terracotta',
+      featured: Boolean(product.featured),
+      word: product.word || '',
+      description: product.description || '',
+      summary: product.summary || '',
+      ingredients: Array.isArray(product.ingredients) ? product.ingredients.slice() : [],
+      serves: product.serves || '',
+      prep: product.prep || '',
+      hasSizes: Boolean(product.sizes && product.sizes.length),
+      price: product.sizes && product.sizes.length ? '' : (product.price != null ? product.price : ''),
+      sizes: product.sizes && product.sizes.length ? product.sizes.map((s) => ({ id: s.id || '', label: s.label || '', detail: s.detail || '', price: s.price })) : [],
+      extras: Array.isArray(product.extras) ? product.extras.map((e) => ({ id: e.id || '', label: e.label || '', desc: e.desc || '', price: e.price })) : [],
+      note: product.note || '',
+      image: product.image || '',
+      imagePreview: productImage(product),
+      defaultImage: isDefault ? `assets/img/${product.id}.webp` : 'assets/img/pizza-margherita.webp',
+      errors: []
+    };
+  }
+  function newProductDraft() {
+    const cat = realCategories()[0];
+    return {
+      id: null, isNew: true,
+      name: '', category: cat ? cat.id : 'pizzas', itemLabel: '', badge: '', badgeTone: 'terracotta',
+      featured: false, word: '', description: '', summary: '', ingredients: [],
+      serves: '', prep: '', hasSizes: false, price: '', sizes: [], extras: [], note: '',
+      image: 'assets/img/pizza-margherita.webp', imagePreview: 'assets/img/pizza-margherita.webp',
+      defaultImage: 'assets/img/pizza-margherita.webp', errors: []
+    };
+  }
+  function openAdminForm(id) {
+    if (id) {
+      const product = productById(id);
+      if (!product) { showToast('Prato não encontrado.'); return; }
+      adminDraft = draftFromProduct(product);
+    } else {
+      adminDraft = newProductDraft();
+    }
+    adminView = 'form';
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    setTimeout(() => {
+      const nameInput = $('#admin-name');
+      if (nameInput) nameInput.focus({ preventScroll: true });
+      else { const shell = $('.admin-shell'); if (shell) shell.focus({ preventScroll: true }); }
+    }, 40);
+  }
+  function backToAdminList() {
+    adminView = 'list';
+    adminDraft = null;
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    setTimeout(() => {
+      const newBtn = $('#admin-new-btn');
+      if (newBtn) newBtn.focus({ preventScroll: true });
+    }, 40);
+  }
+
+  function readAdminForm() {
+    const form = $('#admin-form');
+    if (!form || !adminDraft) return adminDraft;
+    const get = (name) => {
+      const field = form.elements[name];
+      return field && typeof field.value === 'string' ? field.value : '';
+    };
+    const hasSizes = Boolean(form.elements.hasSizes && form.elements.hasSizes.checked);
+    const sizes = hasSizes ? $$('[data-size-row]', form).map((row) => ({
+      id: row.dataset.sizeId || '',
+      label: (row.querySelector('[data-size-field="label"]') || {}).value || '',
+      detail: (row.querySelector('[data-size-field="detail"]') || {}).value || '',
+      price: ((row.querySelector('[data-size-field="price"]') || {}).value || '').trim()
+    })) : [];
+    const extras = $$('[data-extra-row]', form).map((row) => ({
+      id: row.dataset.extraId || '',
+      label: (row.querySelector('[data-extra-field="label"]') || {}).value || '',
+      desc: (row.querySelector('[data-extra-field="desc"]') || {}).value || '',
+      price: ((row.querySelector('[data-extra-field="price"]') || {}).value || '').trim()
+    }));
+    return Object.assign({}, adminDraft, {
+      name: get('name').trim(), category: get('category'), itemLabel: get('itemLabel').trim(),
+      badge: get('badge').trim(), badgeTone: get('badgeTone') || 'terracotta',
+      featured: Boolean(form.elements.featured && form.elements.featured.checked),
+      word: get('word').trim(), description: get('description').trim(), summary: get('summary').trim(),
+      ingredients: $$('input[name="ingredients"]:checked', form).map((el) => el.value),
+      serves: get('serves').trim(), prep: get('prep').trim(), note: get('note').trim(),
+      hasSizes, price: get('price').trim(), sizes, extras, errors: []
+    });
+  }
+  function uniqueIdFrom(base, used) {
+    const safe = base || 'item';
+    let id = safe;
+    let n = 2;
+    while (used.has(id)) { id = `${safe}-${n}`; n += 1; }
+    used.add(id);
+    return id;
+  }
+  function submitAdminForm() {
+    const draft = readAdminForm();
+    const errors = [];
+    const cats = realCategories();
+    const cat = cats.find((c) => c.id === draft.category);
+    if (!draft.name) errors.push('Dê um nome ao prato.');
+    if (!draft.description) errors.push('Escreva uma descrição para o prato.');
+    if (!cat) errors.push('Escolha uma categoria válida.');
+    let singlePrice = NaN;
+    if (draft.hasSizes) {
+      if (!draft.sizes.length) errors.push('Adicione pelo menos um tamanho ou desative a venda em tamanhos.');
+      draft.sizes.forEach((size, i) => {
+        if (!String(size.label || '').trim()) errors.push(`Tamanho ${i + 1}: informe o nome.`);
+        const price = parseAdminPrice(size.price);
+        if (!Number.isFinite(price) || price <= 0) errors.push(`Tamanho ${i + 1}: informe um preço maior que zero.`);
+      });
+    } else {
+      singlePrice = parseAdminPrice(draft.price);
+      if (!Number.isFinite(singlePrice) || singlePrice <= 0) errors.push('Informe um preço maior que zero.');
+    }
+    const usedExtras = new Set(draft.extras.map((e) => e.id).filter(Boolean));
+    const cleanedExtras = [];
+    draft.extras.forEach((extra, i) => {
+      const label = String(extra.label || '').trim();
+      const desc = String(extra.desc || '').trim();
+      const priceText = String(extra.price == null ? '' : extra.price).trim();
+      if (!label && !desc && !priceText) return;
+      if (!label) errors.push(`Adicional ${i + 1}: informe o nome.`);
+      const price = parseAdminPrice(priceText);
+      if (priceText === '' || !Number.isFinite(price) || price < 0) errors.push(`Adicional ${i + 1}: informe um preço válido (pode ser zero).`);
+      if (label) cleanedExtras.push({ id: extra.id || uniqueIdFrom(adminSlug(label) || `extra-${i + 1}`, usedExtras), label, desc, price });
+    });
+    draft.errors = errors;
+    adminDraft = draft;
+    if (errors.length) {
+      if (draft.extras.length && cleanedExtras.length) { /* mantém o rascunho com os valores digitados */ }
+      renderAdmin();
+      const box = $('#admin-form-error');
+      if (box) box.focus({ preventScroll: true });
+      const layer = $('#admin-layer');
+      if (layer) layer.scrollTop = 0;
+      return;
+    }
+
+    const catInfo = cat || cats[0];
+    const ingredients = draft.ingredients.filter((k) => ING_LABELS[k]);
+    const usedSizes = new Set(draft.sizes.map((s) => s.id).filter(Boolean));
+    const sizes = draft.hasSizes ? draft.sizes.map((size, i) => ({
+      id: size.id || uniqueIdFrom(adminSlug(size.label) || `tamanho-${i + 1}`, usedSizes),
+      label: String(size.label).trim().slice(0, 60),
+      detail: String(size.detail || '').trim().slice(0, 100),
+      price: round2(parseAdminPrice(size.price))
+    })).sort((a, b) => a.price - b.price) : null;
+    const extras = cleanedExtras.map((extra) => ({
+      id: extra.id, label: extra.label.slice(0, 60), desc: extra.desc.slice(0, 120), price: round2(extra.price)
+    }));
+    const summary = draft.summary
+      || ingredients.slice(0, 3).map((key) => ING_LABELS[key]).join(' · ')
+      || (catInfo && catInfo.caption) || 'Feito na casa';
+    const wordBase = draft.word ? adminSlug(draft.word).replace(/-/g, '') : '';
+    const word = (wordBase || (adminSlug(draft.name).split('-')[0] || '') || (catInfo && catInfo.cardWord) || 'casa').slice(0, 18);
+    let id = draft.id;
+    if (draft.isNew || !id) {
+      const used = new Set(PRODUCTS.map((p) => p.id));
+      id = uniqueIdFrom(adminSlug(draft.name) || `prato-${Date.now()}`, used);
+    }
+    const product = {
+      id,
+      name: draft.name.slice(0, 100),
+      category: catInfo.id,
+      word,
+      itemLabel: (draft.itemLabel || catInfo.label || 'Prato').slice(0, 40),
+      badge: draft.badge ? draft.badge.slice(0, 24) : null,
+      badgeTone: draft.badge ? (['terracotta', 'green', 'butter'].includes(draft.badgeTone) ? draft.badgeTone : 'terracotta') : null,
+      featured: Boolean(draft.featured),
+      description: draft.description,
+      ingredients,
+      summary,
+      serves: (draft.serves || (catInfo.id === 'pizzas' ? 'Serve 2 a 3 pessoas' : 'Serve 1 pessoa')).slice(0, 60),
+      prep: (draft.prep || '20–30 min').slice(0, 40),
+      sizes,
+      extras,
+      note: draft.note ? draft.note.slice(0, 160) : null
+    };
+    if (!sizes) product.price = round2(singlePrice);
+    if (draft.image) product.image = draft.image;
+    else if (draft.isNew) product.image = 'assets/img/pizza-margherita.webp';
+
+    const wasNew = draft.isNew || !PRODUCTS.some((p) => p.id === product.id);
+    if (wasNew) PRODUCTS.push(product);
+    else {
+      const index = PRODUCTS.findIndex((p) => p.id === product.id);
+      if (index !== -1) PRODUCTS[index] = product;
+      else PRODUCTS.push(product);
+    }
+    const persisted = saveMenuData();
+    refreshStorefrontAfterMenuChange();
+    adminView = 'list';
+    adminDraft = null;
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    const shell = $('.admin-shell');
+    if (shell) shell.focus({ preventScroll: true });
+    if (!persisted) showToast('Prato aplicado, mas o armazenamento local está cheio — reduza o tamanho das imagens.');
+    else showToast(wasNew ? 'Prato adicionado ao cardápio' : 'Alterações salvas no cardápio');
+  }
+
+  function deleteAdminProduct(id) {
+    const index = PRODUCTS.findIndex((p) => p.id === id);
+    if (index === -1) return;
+    const name = PRODUCTS[index].name;
+    PRODUCTS.splice(index, 1);
+    const persisted = saveMenuData();
+    refreshStorefrontAfterMenuChange();
+    adminConfirmDelete = null;
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    showToast(persisted ? `${name} removido do cardápio` : `${name} removido desta sessão (armazenamento cheio)`);
+  }
+  function restoreDefaultMenu() {
+    PRODUCTS.splice(0, PRODUCTS.length, ...JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)));
+    try { localStorage.removeItem(MENU_STORAGE_KEY); } catch (err) { /* sem armazenamento local */ }
+    refreshStorefrontAfterMenuChange();
+    adminView = 'list';
+    adminDraft = null;
+    adminConfirmDelete = null;
+    adminConfirmRestore = false;
+    adminQuery = '';
+    renderAdmin();
+    const layer = $('#admin-layer');
+    if (layer) layer.scrollTop = 0;
+    showToast('Cardápio original restaurado');
+  }
+  function refreshStorefrontAfterMenuChange() {
+    state.favorites = state.favorites.filter((id) => PRODUCTS.some((p) => p.id === id));
+    state.cart = state.cart.filter((item) => Boolean(productById(item.id)));
+    if (state.modal && !productById(state.modal.productId)) closeProduct({ restore: false });
+    saveState();
+    if (state.category !== 'destaques' && !CATEGORIES.some((c) => c.id === state.category)) state.category = 'destaques';
+    renderMenu();
+    syncFavoriteUI();
+    syncCartUI();
+    if (isOpen('cart-layer')) renderCart();
+    const slides = availableHeroSlides();
+    if (state.heroIndex >= slides.length) state.heroIndex = 0;
+    renderHeroDots();
+    applyHero(state.heroIndex);
+  }
+
+  function applyAdminImageData(dataUrl) {
+    if (!adminDraft) return;
+    adminDraft.image = dataUrl;
+    adminDraft.imagePreview = dataUrl;
+    const preview = $('#admin-image-preview');
+    if (preview) preview.src = dataUrl;
+  }
+  function handleAdminImageUpload(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type || '')) { showToast('Use uma imagem PNG, JPG, WEBP ou GIF.'); return; }
+    if (file.size > 15 * 1024 * 1024) { showToast('Imagem muito grande (máximo de 15 MB).'); return; }
+    const reader = new FileReader();
+    reader.onerror = () => showToast('Não foi possível ler a imagem.');
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => showToast('Não foi possível abrir a imagem.');
+      image.onload = () => {
+        const maxSide = 560;
+        const sourceW = image.naturalWidth || image.width || maxSide;
+        const sourceH = image.naturalHeight || image.height || maxSide;
+        const scale = Math.min(1, maxSide / Math.max(sourceW, sourceH));
+        const width = Math.max(1, Math.round(sourceW * scale));
+        const height = Math.max(1, Math.round(sourceH * scale));
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { applyAdminImageData(String(reader.result)); return; }
+          ctx.fillStyle = '#171020';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(image, 0, 0, width, height);
+          applyAdminImageData(canvas.toDataURL('image/jpeg', 0.82));
+        } catch (err) {
+          applyAdminImageData(String(reader.result));
+        }
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleAdminClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest('#admin-close')) {
+      event.preventDefault();
+      closeAdmin();
+      return;
+    }
+    if (target.closest('#admin-lock')) {
+      event.preventDefault();
+      lockAdmin();
+      return;
+    }
+    if (target.closest('[data-admin-back]')) {
+      event.preventDefault();
+      backToAdminList();
+      return;
+    }
+    if (target.closest('[data-admin-new]')) {
+      event.preventDefault();
+      openAdminForm(null);
+      return;
+    }
+    const editBtn = target.closest('[data-admin-edit]');
+    if (editBtn) {
+      event.preventDefault();
+      openAdminForm(editBtn.dataset.adminEdit);
+      return;
+    }
+    const deleteBtn = target.closest('[data-admin-delete]');
+    if (deleteBtn) {
+      event.preventDefault();
+      const id = deleteBtn.dataset.adminDelete;
+      if (adminConfirmDelete === id) deleteAdminProduct(id);
+      else {
+        adminConfirmDelete = id;
+        adminConfirmRestore = false;
+        renderAdmin();
+        const again = $(`.admin-item[data-admin-id="${id}"] [data-admin-delete]`);
+        if (again) again.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (target.closest('[data-admin-restore]')) {
+      event.preventDefault();
+      if (adminConfirmRestore) restoreDefaultMenu();
+      else {
+        adminConfirmRestore = true;
+        adminConfirmDelete = null;
+        renderAdmin();
+        const restoreBtn = $('[data-admin-restore]');
+        if (restoreBtn) restoreBtn.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (target.closest('[data-add-size]')) {
+      event.preventDefault();
+      const form = $('#admin-form');
+      if (!form) return;
+      const hasSizes = form.elements.hasSizes;
+      if (hasSizes) hasSizes.checked = true;
+      const single = $('.admin-single-wrap', form);
+      const wrap = $('.admin-sizes-wrap', form);
+      if (single) single.hidden = true;
+      if (wrap) wrap.hidden = false;
+      const repeater = $('#admin-sizes-repeater');
+      if (repeater) {
+        repeater.insertAdjacentHTML('beforeend', adminSizeRowMarkup({}));
+        const row = repeater.lastElementChild;
+        const label = row ? row.querySelector('[data-size-field="label"]') : null;
+        if (label) label.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const removeSize = target.closest('[data-remove-size]');
+    if (removeSize) {
+      event.preventDefault();
+      const row = removeSize.closest('[data-size-row]');
+      if (row) row.remove();
+      const addSize = $('[data-add-size]');
+      if (addSize) addSize.focus({ preventScroll: true });
+      return;
+    }
+    if (target.closest('[data-add-extra]')) {
+      event.preventDefault();
+      const repeater = $('#admin-extras-repeater');
+      if (repeater) {
+        repeater.insertAdjacentHTML('beforeend', adminExtraRowMarkup({}));
+        const row = repeater.lastElementChild;
+        const label = row ? row.querySelector('[data-extra-field="label"]') : null;
+        if (label) label.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const removeExtra = target.closest('[data-remove-extra]');
+    if (removeExtra) {
+      event.preventDefault();
+      const row = removeExtra.closest('[data-extra-row]');
+      if (row) row.remove();
+      const addExtra = $('[data-add-extra]');
+      if (addExtra) addExtra.focus({ preventScroll: true });
+      return;
+    }
+    if (target.closest('[data-admin-pick-image]')) {
+      event.preventDefault();
+      const input = $('#admin-image-input');
+      if (input) input.click();
+      return;
+    }
+    if (target.closest('[data-admin-image-default]')) {
+      event.preventDefault();
+      if (!adminDraft) return;
+      adminDraft.image = adminDraft.defaultImage;
+      adminDraft.imagePreview = adminDraft.defaultImage;
+      const preview = $('#admin-image-preview');
+      if (preview) preview.src = adminDraft.defaultImage;
+      showToast('Imagem padrão aplicada');
+    }
+  }
+  function handleAdminSubmit(event) {
+    const form = event.target;
+    if (!form) return;
+    if (form.id === 'admin-login-form') {
+      event.preventDefault();
+      attemptAdminLogin(form);
+      return;
+    }
+    if (form.id === 'admin-form') {
+      event.preventDefault();
+      submitAdminForm();
+    }
+  }
+  function handleAdminChange(event) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    if (target.id === 'admin-image-input') {
+      const file = target.files && target.files[0];
+      handleAdminImageUpload(file);
+      target.value = '';
+      return;
+    }
+    if (target.name === 'hasSizes' && target.type === 'checkbox') {
+      const form = target.form;
+      if (!form) return;
+      const single = $('.admin-single-wrap', form);
+      const wrap = $('.admin-sizes-wrap', form);
+      if (single) single.hidden = target.checked;
+      if (wrap) wrap.hidden = !target.checked;
+      if (target.checked) {
+        const repeater = $('#admin-sizes-repeater');
+        if (repeater && !repeater.querySelector('[data-size-row]')) {
+          repeater.insertAdjacentHTML('beforeend', adminSizeRowMarkup({}));
+        }
+        const label = $('#admin-sizes-repeater [data-size-field="label"]');
+        if (label) label.focus({ preventScroll: true });
+      } else {
+        const price = $('#admin-price');
+        if (price) { price.focus({ preventScroll: true }); price.select(); }
+      }
+    }
+  }
+  function handleAdminInput(event) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    if (target.id === 'admin-search-input') {
+      adminQuery = target.value;
+      applyAdminFilter();
+      return;
+    }
+    const errorBox = $('#admin-form-error');
+    if (errorBox && !errorBox.hidden) errorBox.hidden = true;
+  }
+  function initAdmin() {
+    const layer = $('#admin-layer');
+    if (!layer) return;
+    layer.addEventListener('click', handleAdminClick);
+    layer.addEventListener('submit', handleAdminSubmit);
+    layer.addEventListener('change', handleAdminChange);
+    layer.addEventListener('input', handleAdminInput);
   }
 
   function registerServiceWorker() {
@@ -1971,6 +3003,7 @@
     }
     const installLayer = $('#install-modal');
     if (installLayer) installLayer.addEventListener('click', handleInstallClick);
+    initAdmin();
 
     window.addEventListener('online', () => updateOnlineUI(true));
     window.addEventListener('offline', () => updateOnlineUI(false));
@@ -1997,8 +3030,10 @@
   }
 
   function init() {
+    loadMenuData();
     loadState();
     renderMenu();
+    renderHeroDots();
     applyHero(state.heroIndex);
     syncCartUI();
     initInstall();

@@ -1,5 +1,5 @@
-/* Manjericão PWA — service worker */
-const VERSION = 'manjericao-v1.0.2';
+/* Dinners Pizza PWA — service worker */
+const VERSION = 'dinners-v1.0.4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,14 +7,14 @@ const APP_SHELL = [
   './assets/css/styles.css',
   './assets/js/data.js',
   './assets/js/app.js',
-  './assets/fonts/fraunces-latin.woff2',
-  './assets/fonts/fraunces-italic-latin.woff2',
-  './assets/fonts/jakarta-latin.woff2',
+  './assets/fonts/anton-latin.woff2',
+  './assets/fonts/figtree-latin.woff2',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-192.png',
   './assets/icons/icon-maskable-512.png',
+  './assets/icons/icon-maskable.svg',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
   './assets/img/pizza-margherita.webp',
